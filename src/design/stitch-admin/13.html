@@ -1,0 +1,483 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>上传视频 — 红薯商书院管理后台</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-red': '#FF2442',
+        'primary': '#BF0029',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FFEDEB',
+        'on-primary-container': '#680012',
+        'surface': '#F5F6F8',
+        'surface-container': '#FFFFFF',
+        'surface-container-low': '#FAFAFB',
+        'surface-container-high': '#ECEEF2',
+        'on-surface': '#18191C',
+        'on-surface-variant': '#61666D',
+        'outline': '#8B919A',
+        'outline-variant': '#E3E5E7',
+        'success': '#0F7B48',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F7F0',
+        'on-success-container': '#095430',
+        'warning': '#B25E09',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF4E5',
+        'on-warning-container': '#7A3E00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+        'info': '#165DFF',
+        'on-info': '#FFFFFF',
+        'info-container': '#E8F1FF',
+        'on-info-container': '#0E3FA8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Montserrat"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Montserrat:wght@500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobile-backdrop" onclick="toggleMobileNav()" class="fixed inset-0 bg-on-surface/40 z-30 hidden lg:hidden"></div>
+
+    <!-- Left Navigation Sidebar (Shared Shell) -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[232px] shrink-0 bg-surface-container border-r border-outline-variant min-h-[1024px] flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-gutter-md border-b border-outline-variant flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-7 h-7 rounded bg-primary flex items-center justify-center text-on-primary font-headline text-title-md">薯</div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-on-surface leading-tight" data-design-text-token="title-md">红薯商书院</span>
+            <span class="font-label text-label-md text-on-surface-variant leading-tight" data-design-text-token="label-md">管理后台</span>
+          </div>
+        </div>
+        <button type="button" onclick="toggleMobileNav()" aria-label="关闭导航" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto px-gutter-sm py-gutter-md flex flex-col gap-gutter-lg" aria-label="后台主导航">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="px-gutter-sm font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">工作台</div>
+          <a href="../admin-dashboard/AdminDashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">后台首页</span>
+          </a>
+          <a href="#todo-reviews" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">pending_actions</span>
+              <span data-design-text-token="label-lg">待办审核</span>
+            </span>
+            <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-gutter-xs rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm tabular-nums">14</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="px-gutter-sm font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">内容管理</div>
+          <a href="../video-list/VideoList.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-lg text-brand-red" aria-hidden="true">video_library</span>
+            <span data-design-text-token="label-lg">视频管理</span>
+          </a>
+          <a href="../course-management/CourseManagement.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-lg">课程管理</span>
+          </a>
+          <a href="#announcements" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">campaign</span>
+            <span data-design-text-token="label-lg">公告管理</span>
+          </a>
+          <a href="#banners" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">view_carousel</span>
+            <span data-design-text-token="label-lg">首页轮播</span>
+          </a>
+          <a href="#creators" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">badge</span>
+            <span data-design-text-token="label-lg">达人资料</span>
+          </a>
+          <a href="#jobs" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">work</span>
+            <span data-design-text-token="label-lg">招聘管理</span>
+          </a>
+          <a href="#recruits" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">group_add</span>
+            <span data-design-text-token="label-lg">招募管理</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="px-gutter-sm font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">用户管理</div>
+          <a href="#users" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">manage_accounts</span>
+            <span data-design-text-token="label-lg">用户与身份</span>
+          </a>
+          <a href="#identity-audit" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">verified_user</span>
+              <span data-design-text-token="label-lg">身份审核</span>
+            </span>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">6</span>
+          </a>
+          <a href="#signup-audit" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">assignment_ind</span>
+              <span data-design-text-token="label-lg">报名审核</span>
+            </span>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">8</span>
+          </a>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="px-gutter-sm font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">系统</div>
+          <a href="#logs" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">history</span>
+            <span data-design-text-token="label-lg">操作记录</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg">基础设置</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Right Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-16 bg-surface-container border-b border-outline-variant px-gutter-lg flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" onclick="toggleMobileNav()" aria-label="打开导航菜单" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-outline-variant text-on-surface hover:bg-surface-container-high">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">上传视频</h1>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-7 h-7 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center font-label text-label-md">林</div>
+            <span class="font-body text-body-md text-on-surface hidden sm:inline" data-design-text-token="body-md">林运营（管理员）</span>
+          </div>
+          <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">logout</span>
+            <span data-design-text-token="label-md">退出</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-lg max-w-4xl w-full mx-auto flex flex-col gap-gutter-lg">
+        <!-- Back to Video List + Interactive Flow State Switcher -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <a href="../video-list/VideoList.html" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-on-surface-variant hover:text-on-surface">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-lg">返回视频列表</span>
+          </a>
+
+          <!-- Interactive State Preview Tabs -->
+          <div class="flex flex-wrap items-center gap-gutter-xs bg-surface-container border border-outline-variant rounded p-gutter-xs" role="tablist" aria-label="上传流程状态预览">
+            <button type="button" onclick="setUploadState(&#39;initial&#39;)" id="btn-state-initial" class="px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-md">1. 初始上传区</button>
+            <button type="button" onclick="setUploadState(&#39;selected&#39;)" id="btn-state-selected" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md">2. 已选视频</button>
+            <button type="button" onclick="setUploadState(&#39;uploading&#39;)" id="btn-state-uploading" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md">3. 上传中</button>
+            <button type="button" onclick="setUploadState(&#39;failed&#39;)" id="btn-state-failed" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md">4. 失败／超限</button>
+            <button type="button" onclick="setUploadState(&#39;success&#39;)" id="btn-state-success" class="px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md">5. 上传成功</button>
+          </div>
+        </div>
+
+        <!-- 1. INITIAL STATE: Clean Dropzone -->
+        <section id="panel-initial" class="bg-surface-container border border-outline-variant rounded-md p-gutter-xl flex flex-col items-center justify-center gap-gutter-lg">
+          <div onclick="setUploadState(&#39;selected&#39;)" role="button" tabindex="0" class="w-full min-h-[340px] border-2 border-dashed border-outline-variant hover:border-primary rounded-md bg-surface-container-low flex flex-col items-center justify-center gap-gutter-md p-gutter-xl text-center cursor-pointer transition-colors duration-state-change">
+            <div class="w-14 h-14 rounded-full bg-primary-container text-brand-red flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">video_call</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">点击上传视频，或拖拽到这里</p>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">支持 MP4、MOV、WebM 格式；单文件目标上限 2GB（实际限制以服务端接口校验为准）</p>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); setUploadState(&#39;selected&#39;)" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">upload_file</span>
+              <span data-design-text-token="label-lg">选择视频</span>
+            </button>
+          </div>
+
+          <div class="w-full flex items-start gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-surface-container-low border border-outline-variant">
+            <span class="material-symbols-outlined text-title-lg text-on-surface-variant shrink-0" aria-hidden="true">info</span>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              上传视频仅保存至平台素材库，不会自动发布课程。选定视频后再填写标题或按需关联课程即可。
+            </p>
+          </div>
+        </section>
+
+        <!-- 2. SELECTED STATE: Preview + Metadata + Optional Course Association -->
+        <section id="panel-selected" class="hidden flex-col gap-gutter-lg">
+          <div class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+            <!-- Video Preview & File Info -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-start pb-gutter-lg border-b border-outline-variant">
+              <div class="md:col-span-5 relative rounded overflow-hidden border border-outline-variant bg-on-surface">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrA8c4F2gHbT96Yl8LAmP-vdLy8Y8ZNKGtt3BEmSo1QUaHFRKxlUzdz3EVrpQBdwWlXJdeSkE51PIL2iUfogxpOSbeVdDPKziy_-d8UmaNZqWQRYHmzAwzGFVJNdxdXGCnzfbXPIXvBx03ephnU6X1BIBJLyuyl76kZC64nRAHJjUzCUqvn3AeNM7i_02-L1JaLmZnFjF8arSuNHzoJtIVMu_I_JxS6JBO12gdo9tw9eyehGu1ngkx7GRpPe4g" alt="已选视频预览画面" class="w-full aspect-video object-cover">
+                <div class="absolute bottom-2 right-2 px-gutter-sm py-gutter-xs rounded-sm bg-on-surface/80 text-on-primary font-mono text-mono-sm tabular-nums">08:42</div>
+              </div>
+              <div class="md:col-span-7 flex flex-col justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-info-container text-on-info-container font-label text-label-md">已就绪</span>
+                    <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">MP4 · 248.6 MB</span>
+                  </div>
+                  <p class="font-body text-body-lg text-on-surface break-all" data-design-text-token="body-lg">校园达人短视频脚本拆解_01.mp4</p>
+                  <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">上传后将保存在视频素材库，可在课程管理中随时引用。</p>
+                </div>
+                <div>
+                  <button type="button" onclick="setUploadState(&#39;initial&#39;)" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface-container text-on-surface font-label text-label-lg hover:bg-surface-container-high">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">swap_horiz</span>
+                    <span data-design-text-token="label-lg">更换视频</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Fields -->
+            <form class="flex flex-col gap-gutter-md" onsubmit="event.preventDefault(); setUploadState(&#39;uploading&#39;);">
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">视频标题 <span class="text-primary">*</span></span>
+                <input type="text" value="校园达人短视频脚本拆解_01" placeholder="请输入视频标题，默认由文件名生成" class="w-full px-gutter-md py-gutter-sm bg-surface-container border border-outline-variant rounded font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+                <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">默认由文件名自动生成，可直接修改</span>
+              </label>
+
+              <!-- Optional Course Association -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                <label class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">关联课程（选填）</span>
+                  <select id="course-select" onchange="toggleLessonTitle()" class="w-full px-gutter-md py-gutter-sm bg-surface-container border border-outline-variant rounded font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+                    <option value>暂不关联课程（仅上传至素材库）</option>
+                    <option value="c1">校园博主冷启动实战课（已发布）</option>
+                    <option value="c2">小红书图文与短视频爆款拆解（草稿）</option>
+                    <option value="c3">校园探店拍摄与剪辑入门（已发布）</option>
+                  </select>
+                </label>
+
+                <label id="lesson-title-wrap" class="hidden flex-col gap-gutter-xs">
+                  <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">课时标题（选填）</span>
+                  <input type="text" placeholder="例如：第 1 节：脚本黄金三秒结构" class="w-full px-gutter-md py-gutter-sm bg-surface-container border border-outline-variant rounded font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+                </label>
+              </div>
+
+              <!-- Collapsible More Settings (Cover) -->
+              <div class="border border-outline-variant rounded bg-surface-container-low">
+                <button type="button" onclick="toggleMoreSettings()" class="w-full px-gutter-md py-gutter-sm flex items-center justify-between font-label text-label-lg text-on-surface">
+                  <span data-design-text-token="label-lg">更多设置（可选封面）</span>
+                  <span id="more-settings-icon" class="material-symbols-outlined text-title-lg text-on-surface-variant" aria-hidden="true">expand_more</span>
+                </button>
+                <div id="more-settings-body" class="hidden px-gutter-md pb-gutter-md pt-gutter-xs border-t border-outline-variant">
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">视频封面（选填）</span>
+                    <div class="flex items-center gap-gutter-md">
+                      <div class="w-32 aspect-video rounded border border-outline-variant bg-surface-container flex items-center justify-center text-on-surface-variant font-label text-label-md">未上传封面</div>
+                      <button type="button" class="px-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface-container text-on-surface font-label text-label-lg hover:bg-surface-container-high">
+                        <span data-design-text-token="label-lg">上传自定义封面</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Submit Action -->
+              <div class="flex items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
+                <button type="button" onclick="setUploadState(&#39;initial&#39;)" class="px-gutter-md py-gutter-sm bg-surface-container text-on-surface border border-outline-variant rounded font-label text-label-lg hover:bg-surface-container-high">
+                  <span data-design-text-token="label-lg">取消</span>
+                </button>
+                <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded font-label text-label-lg hover:opacity-90">
+                  <span data-design-text-token="label-lg">开始上传视频</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 3. UPLOADING STATE: Real Progress & Cancel (No fake complete, prevent duplicate submit) -->
+        <section id="panel-uploading" class="hidden bg-surface-container border border-outline-variant rounded-md p-gutter-xl flex-col gap-gutter-lg">
+          <div class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-info-container text-on-info-container font-label text-label-md">上传中</span>
+                <span class="font-body text-title-md text-on-surface" data-design-text-token="title-md">校园达人短视频脚本拆解_01</span>
+              </div>
+              <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">已上传 159.1 MB / 248.6 MB（64%）· 传输中，请勿关闭页面</p>
+            </div>
+            <button type="button" onclick="setUploadState(&#39;selected&#39;)" class="px-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface-container text-on-surface font-label text-label-lg hover:bg-surface-container-high">
+              <span data-design-text-token="label-lg">取消上传</span>
+            </button>
+          </div>
+
+          <div class="w-full h-2.5 rounded-full bg-surface-container-high overflow-hidden" role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100">
+            <div class="h-full bg-primary rounded-full" style="width: 64%"></div>
+          </div>
+
+          <div class="flex items-center justify-end gap-gutter-sm">
+            <button type="button" disabled class="px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded font-label text-label-lg opacity-40 cursor-not-allowed">
+              <span data-design-text-token="label-lg">上传中（防止重复提交）</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 4. FAILED / SERVER LIMIT STATE -->
+        <section id="panel-failed" class="hidden bg-surface-container border border-error rounded-md p-gutter-xl flex-col gap-gutter-lg">
+          <div role="alert" class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-headline-md text-error shrink-0" aria-hidden="true">error</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">视频上传失败</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                服务端拒绝或传输中断：当前接口实际单文件限制为 500MB（错误码 <span class="font-mono text-mono-sm">FILE_TOO_LARGE</span>），或网络连接超时。请保留已填写的标题并重试，或更换符合要求的文件。
+              </p>
+            </div>
+          </div>
+
+          <div class="px-gutter-md py-gutter-sm rounded bg-surface-container-low border border-outline-variant flex items-center justify-between gap-gutter-md">
+            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">已保留表单内容：校园达人短视频脚本拆解_01</span>
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-error-container text-on-error-container font-label text-label-md">上传失败</span>
+          </div>
+
+          <div class="flex items-center justify-end gap-gutter-sm">
+            <button type="button" onclick="setUploadState(&#39;initial&#39;)" class="px-gutter-md py-gutter-sm bg-surface-container text-on-surface border border-outline-variant rounded font-label text-label-lg hover:bg-surface-container-high">
+              <span data-design-text-token="label-lg">更换视频</span>
+            </button>
+            <button type="button" onclick="setUploadState(&#39;uploading&#39;)" class="px-gutter-lg py-gutter-sm bg-primary text-on-primary rounded font-label text-label-lg hover:opacity-90">
+              <span data-design-text-token="label-lg">重试上传</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 5. SUCCESS STATE: Uploaded (NOT Course Published!) -->
+        <section id="panel-success" class="hidden bg-surface-container border border-outline-variant rounded-md p-gutter-xl flex-col gap-gutter-lg">
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-headline-lg text-success shrink-0" aria-hidden="true">check_circle</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">视频已上传</h2>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-md">已上传</span>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-warning-container text-on-warning-container font-label text-label-md">未关联课程</span>
+              </div>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">
+                视频“校园达人短视频脚本拆解_01”已保存至素材库。当前尚未关联课程，也不会自动对外发布；您可以稍后在课程管理中添加为课时。
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-md border-t border-outline-variant">
+            <a href="../video-list/VideoList.html" class="px-gutter-md py-gutter-sm bg-primary text-on-primary rounded font-label text-label-lg hover:opacity-90">
+              <span data-design-text-token="label-lg">查看视频</span>
+            </a>
+            <a href="../course-management/CourseManagement.html" class="px-gutter-md py-gutter-sm bg-surface-container text-on-surface border border-outline-variant rounded font-label text-label-lg hover:bg-surface-container-high">
+              <span data-design-text-token="label-lg">关联课程</span>
+            </a>
+            <button type="button" onclick="setUploadState(&#39;initial&#39;)" class="px-gutter-md py-gutter-sm bg-surface-container text-on-surface border border-outline-variant rounded font-label text-label-lg hover:bg-surface-container-high">
+              <span data-design-text-token="label-lg">继续上传</span>
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleMobileNav() {
+      var sidebar = document.getElementById('sidebar');
+      var backdrop = document.getElementById('mobile-backdrop');
+      sidebar.classList.toggle('-translate-x-full');
+      backdrop.classList.toggle('hidden');
+    }
+
+    function setUploadState(state) {
+      ['initial', 'selected', 'uploading', 'failed', 'success'].forEach(function(key) {
+        var panel = document.getElementById('panel-' + key);
+        var btn = document.getElementById('btn-state-' + key);
+        if (key === state) {
+          panel.classList.remove('hidden');
+          panel.classList.add('flex');
+          btn.className = 'px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-md';
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('flex');
+          btn.className = 'px-gutter-sm py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md';
+        }
+      });
+    }
+
+    function toggleLessonTitle() {
+      var val = document.getElementById('course-select').value;
+      var wrap = document.getElementById('lesson-title-wrap');
+      if (val) {
+        wrap.classList.remove('hidden');
+        wrap.classList.add('flex');
+      } else {
+        wrap.classList.add('hidden');
+        wrap.classList.remove('flex');
+      }
+    }
+
+    function toggleMoreSettings() {
+      var body = document.getElementById('more-settings-body');
+      var icon = document.getElementById('more-settings-icon');
+      body.classList.toggle('hidden');
+      icon.textContent = body.classList.contains('hidden') ? 'expand_more' : 'expand_less';
+    }
+  </script>
+
+
+</body></html>

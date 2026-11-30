@@ -1,0 +1,747 @@
+// aibvt.com MVP — Prisma schema，唯一事实源见 ARCHITECTURE.md §3
+// 全文搜索 searchVector 生成列 + GIN 索引不在此文件声明（Prisma 不支持生成列语法），
+// 由 prisma/migrations/<init>/migration.sql 末尾的原生 SQL 追加。
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String        @id @default(cuid())
+  nickname      String?
+  // 三端账号：邮箱 / 手机 / 微信 均改为可选，登录凭据按可用者取其一；
+  // 密码亦可选（手机验证码 / 微信一键登录无需密码）。应用层保证至少一种凭据存在。
+  email         String?       @unique
+  passwordHash  String?
+  phone         String?       @unique
+  wechatOpenId  String?       @unique
+  wechatUnionId String?       @unique
+  avatarUrl     String?
+  role          Role          @default(member)
+  memberType    MemberType?
+  city          String?
+  status        UserStatus    @default(active)
+  createdAt     DateTime      @default(now())
+  applications  Application[]
+  auditLogs     AuditLog[]
+  verification  Verification?
+  recruits      Recruit[]
+  creatorContracts CreatorContract[]
+  influencer    Influencer?
+  agentTier     AgentTier?
+  assignedVerifications Verification[] @relation("VerificationAgent")
+  courses       Course[]
+  jobs          Job[]
+  lessonStates  LessonState[]
+  messageReads  MessageRead[]
+  memberTier    MemberTier?
+  orders        Order[]       @relation("OrderMerchant")
+  invitationsSent Invitation[] @relation("InvitationSender")
+  resumes       Resume[]
+  jobApplications JobApplication[]
+  taskClaims    TaskClaim[]
+}
+
+model Verification {
+  id                String       @id @default(cuid())
+  userId            String       @unique
+  user              User         @relation(fields: [userId], references: [id])
+  assignedAgentId   String?
+  assignedAgent     User?        @relation("VerificationAgent", fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  memberType        MemberType
+  status            VerifyStatus @default(pending)
+  realName          String
+  phone             String
+  idCardNo          String
+  // 实名防重哈希（SHA-256 加盐）；idCardNo 存 AES-256-GCM 密文或 7 天后的脱敏掩码，永不存明文。
+  idCardHash        String?       @unique
+  businessName      String?
+  businessLicenseNo String?
+  licenseFile       String?
+  school            String?
+  studentId         String?
+  studentCardFile   String?
+  idFrontFile       String?
+  idBackFile        String?
+  note              String?
+  reviewedAt        DateTime?
+  reviewedBy        String?
+  revision          Int          @default(0)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@index([assignedAgentId, status])
+}
+
+enum AgentTier {
+  blue
+  yellow
+  red
+}
+
+enum Role {
+  member
+  agent_admin
+  admin
+  super_admin
+}
+
+enum UserStatus {
+  active
+  suspended
+}
+
+enum MemberType {
+  student
+  merchant
+  creator
+  agent
+}
+
+enum VerifyStatus {
+  pending
+  approved
+  rejected
+  needs_info
+}
+
+model Announcement {
+  id          String    @id @default(cuid())
+  title       String
+  summary     String
+  body        String
+  source      String
+  sourceUrl   String
+  publishedAt DateTime
+  categoryId  String?
+  category    Category? @relation(fields: [categoryId], references: [id])
+  tags        String[]
+  audience    String[]
+  status      AnnStatus @default(draft)
+  pinned      Boolean   @default(false)
+  isSample    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, publishedAt(sort: Desc)])
+}
+
+enum AnnStatus {
+  draft
+  published
+  archived
+}
+
+model Category {
+  id            String         @id @default(cuid())
+  name          String
+  parentId      String?
+  parent        Category?      @relation("CatTree", fields: [parentId], references: [id])
+  children      Category[]     @relation("CatTree")
+  sort          Int            @default(0)
+  scope         CatScope
+  courses       Course[]
+  announcements Announcement[]
+}
+
+enum CatScope {
+  announcement
+  course
+}
+
+model Course {
+  id          String       @id @default(cuid())
+  title       String
+  summary     String
+  categoryId  String
+  category    Category     @relation(fields: [categoryId], references: [id])
+  difficulty  Difficulty   @default(beginner)
+  teacher     String?
+  ownerId     String?
+  owner       User?        @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  reviewStatus VerifyStatus?
+  reviewNote  String?
+  coverUrl    String?
+  source      CourseSource @default(external)
+  sourceUrl   String?
+  videoUrl    String?
+  durationMin Int?
+  status      PubStatus    @default(draft)
+  isSample    Boolean      @default(false)
+  lessons     Lesson[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([categoryId, status])
+  @@index([ownerId])
+}
+
+enum Difficulty {
+  beginner
+  intermediate
+  advanced
+}
+
+enum CourseSource {
+  owned
+  external
+  licensed
+}
+
+enum PubStatus {
+  draft
+  published
+  archived
+}
+
+model Lesson {
+  id       String  @id @default(cuid())
+  courseId String
+  course   Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  order    Int
+  title    String
+  content  String?
+  videoUrl String?
+  states   LessonState[]
+
+  @@index([courseId, order])
+}
+
+model LessonState {
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId  String
+  lesson    Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  note      String?
+  completed Boolean @default(false)
+
+  @@id([userId, lessonId])
+  @@index([lessonId])
+}
+
+model MessageRead {
+  userId    String
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messageId String
+  version   String
+
+  @@id([userId, messageId, version])
+}
+
+model Creator {
+  id               String    @id @default(cuid())
+  name             String
+  platform         Platform
+  track            String?
+  avatarUrl        String?
+  bio              String?
+  homeUrl          String
+  featuredTitle    String?
+  featuredCoverUrl String?
+  featuredUrl      String?
+  status           PubStatus @default(draft)
+  isSample         Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+}
+
+enum Platform {
+  douyin
+  xiaohongshu
+  shipinhao
+}
+
+model Influencer {
+  id           String    @id @default(cuid())
+  userId       String?   @unique
+  user         User?     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  name         String
+  platform     Platform
+  track        Track
+  city         String?
+  followerText String?
+  // 粉丝数（整数）与达人等级：总纲 5.1 新增，支撑分级公开展示（6.3）。
+  // fansCount 由 followerText 解析/导入回填；tier 随 fansCount 更新同步落库，不人工逐个标级。
+  fansCount    Int?
+  tier         InfluencerTier?
+  avatarUrl    String?
+  workTitle    String?
+  workUrl      String?
+  isDirectLink Boolean   @default(true)
+  tags         CreatorTag[] @default([])
+  amateur      Boolean   @default(false)
+  status       PubStatus @default(published)
+  source       String    @default("seed-v2")
+  createdAt    DateTime  @default(now())
+  orders       Order[]
+  invitations  Invitation[]
+  scholarshipPayouts ScholarshipPayout[]
+
+  @@unique([name, platform, track])
+  @@index([track, platform, status])
+  @@index([fansCount])
+}
+
+// 达人分级（总纲 6.3）：按粉丝数自动落档。注意与 Influencer.amateur 布尔（笔记素人隐藏标记）是不同概念。
+enum InfluencerTier {
+  amateur
+  tail
+  waist
+  shoulder
+  head
+}
+
+enum Track {
+  meiye
+  meizhuang
+  lvyou
+  shenghuo
+}
+
+// 达人标签（多选）：笔记/出镜/直播，与 SlotCategory 的 note/camera/live 对齐；
+// 素人不用标签表达，用 Influencer.amateur 标记（公开页不显示）。
+enum CreatorTag {
+  note
+  camera
+  live
+}
+
+// 爆文笔记（2026-11-10）：原“博主”版块改为爆文笔记排行榜，收录达人库达人的火爆笔记。
+// 排名 = 点赞+评论+转发+收藏（见 src/lib/hot-notes.ts）；100 条拟真内容，正式上线前须换真实笔记数据。
+model HotNote {
+  id          String    @id @default(cuid())
+  title       String
+  creatorName String
+  creatorBio  String?
+  platform    Platform
+  track       Track
+  likes       Int       @default(0)
+  comments    Int       @default(0)
+  shares      Int       @default(0)
+  favorites   Int       @default(0)
+  noteUrl     String?
+  status      PubStatus @default(published)
+  isSample    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+
+  @@index([status, likes])
+  // 排序下推准备：score 生成列（likes+comments+shares+favorites）+ 复合索引 [status, score desc, id]
+  // 不在本文件声明（Prisma 不支持生成列语法），由 20261118150000_multi_tenant_auth/migration.sql 原生 SQL 追加。
+}
+
+model Application {
+  id           String        @id @default(cuid())
+  userId       String?
+  user         User?         @relation(fields: [userId], references: [id])
+  city         String
+  track        Track
+  tags         CreatorTag[] @default([])
+  contact      String
+  email        String?
+  accountUrl   String?
+  accountName  String?
+  bio          String?
+  recruitId    String?
+  recruit      Recruit?      @relation(fields: [recruitId], references: [id])
+  slotCategory SlotCategory? // 审核通过时管理员选定：该申请占用招募的哪类名额
+  status       AppStatus     @default(pending)
+  reviewNote   String?
+  creatorContracts CreatorContract[]
+  createdAt    DateTime      @default(now())
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([email])
+  @@index([userId])
+}
+
+model CreatorContract {
+  id              String                @id @default(cuid())
+  userId          String
+  user            User                  @relation(fields: [userId], references: [id])
+  applicationId   String
+  application     Application           @relation(fields: [applicationId], references: [id])
+  templateVersion String
+  contentSnapshot String
+  realName        String
+  maskedIdCard    String
+  status          CreatorContractStatus @default(PENDING)
+  signatureUrl    String?
+  fileHash        String?
+  signedAt        DateTime?
+  clientMeta      Json?
+  createdAt       DateTime              @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([applicationId])
+}
+
+enum CreatorContractStatus {
+  PENDING
+  SIGNED
+  VOIDED
+}
+
+enum AppStatus {
+  pending
+  approved
+  rejected
+  needs_info
+}
+
+enum SlotCategory {
+  camera
+  live
+  note
+  amateur
+}
+
+model Job {
+  id           String    @id @default(cuid())
+  title        String
+  category     JobCat
+  headcount    Int
+  location     String    @default("")
+  jobType      String    @default("")
+  experience   String    @default("")
+  hourlyPay    Int?
+  monthlyPay   Int?
+  requirements String
+  applyMethod  String
+  ownerId      String?
+  owner        User?     @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  reviewStatus VerifyStatus?
+  reviewNote   String?
+  status       PubStatus @default(draft)
+  isSample     Boolean   @default(false)
+  publishedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  jobApplications JobApplication[]
+
+  @@index([ownerId])
+}
+
+enum JobCat {
+  yunying
+  neirong
+  xiaoyuan
+}
+
+model Recruit {
+  id           String        @id @default(cuid())
+  title        String
+  city         String
+  place        String
+  eventAt      DateTime
+  content      String
+  needCamera   Int           @default(0)
+  gotCamera    Int           @default(0)
+  needLive     Int           @default(0)
+  gotLive      Int           @default(0)
+  needNote     Int           @default(0)
+  gotNote      Int           @default(0)
+  needAmateur  Int           @default(0)
+  gotAmateur   Int           @default(0)
+  feePerPerson Int?
+  status       RecruitStatus @default(open)
+  isSample     Boolean       @default(false)
+  publishedAt  DateTime?
+  ownerId      String?
+  owner        User?         @relation(fields: [ownerId], references: [id])
+  applications Application[]
+  createdAt    DateTime      @default(now())
+}
+
+enum RecruitStatus {
+  open
+  closing_soon
+  full
+}
+
+model CarouselSlide {
+  id        String   @id @default(cuid())
+  imageUrl  String   @unique
+  alt       String   @default("")
+  sort      Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, sort])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  action     String
+  targetType String
+  targetId   String
+  detail     String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([action, createdAt])
+}
+
+// 短信验证码（线上 128MB 内存限制不装 Redis，用 PG 表存储）。
+// 60 秒内不重发 / 每日每号 5 次 / 每 IP 防刷，均在服务层按 phone + createdAt 计数校验。
+model SmsCode {
+  id        String   @id @default(cuid())
+  phone     String
+  code      String
+  purpose   String   @default("login")
+  ip        String?
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([phone, createdAt(sort: Desc)])
+  @@index([ip, createdAt(sort: Desc)])
+}
+
+// =====================================================================
+// 总纲 5.2 新增表：订单与结算、助学金、培训登记、补贴、会员等级、定向邀约、招聘简历
+// 金额一律「分」（Int + *Cents 命名），保证 95/5 与 47.5 元等小数金额精确。
+// =====================================================================
+
+enum OrderServiceType {
+  note
+  visit
+  koc
+  operation
+  package
+}
+
+enum OrderStatus {
+  pending
+  in_progress
+  awaiting_accept
+  settled
+  cancelled
+}
+
+enum OrderSource {
+  direct
+  agent
+}
+
+// 订单（总纲 5.2）：商家/代理下单 → 学生接单 → 验收 → 95/5 拆分 → 按月结算。
+model Order {
+  id            String           @id @default(cuid())
+  merchantId    String?
+  merchant      User?            @relation("OrderMerchant", fields: [merchantId], references: [id], onDelete: SetNull)
+  influencerId  String?
+  influencer    Influencer?      @relation(fields: [influencerId], references: [id], onDelete: SetNull)
+  serviceType   OrderServiceType
+  totalCents    Int              // 对外价总额
+  studentCents  Int              // 学生应得 95%
+  platformCents Int              // 平台服务费 5%
+  status        OrderStatus      @default(pending)
+  source        OrderSource      @default(direct)
+  settledAt     DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([merchantId, status])
+  @@index([influencerId, status])
+  @@index([status, createdAt(sort: Desc)])
+}
+
+enum SettlementParty {
+  student
+  platform
+}
+
+enum SettlementStatus {
+  draft
+  confirmed
+  paid
+}
+
+// 结算单（总纲 5.2）：周期（月）+ 对象（学生/平台）+ 订单汇总 + 对账状态。
+model Settlement {
+  id         String           @id @default(cuid())
+  period     String           // 结算周期，如 "2026-11"
+  party      SettlementParty
+  userId     String?          // 学生结算单的对象用户；平台单为 null
+  orderCount Int              @default(0)
+  totalCents Int              @default(0)
+  status     SettlementStatus @default(draft)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@unique([period, party, userId])
+  @@index([period, status])
+}
+
+// 助学金发放（总纲 5.2 / 6.4）：周榜名次、达人、金额、原创与 30 天校验结果。
+model ScholarshipPayout {
+  id            String      @id @default(cuid())
+  influencerId  String?
+  influencer    Influencer? @relation(fields: [influencerId], references: [id], onDelete: SetNull)
+  period        String      // 周榜周期，如 "2026-W48"
+  rank          Int
+  amountCents   Int
+  isOriginal    Boolean     @default(false)
+  publishedDays Int?        // 发布天数（校验结果落库）
+  eligible      Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+
+  @@index([period, rank])
+  @@index([influencerId, period])
+}
+
+// 培训报名与登记（总纲 5.2 / 4.2）：线下登记 → 带班老师汇总 → 后台批量导入、批量开通账号。
+model TrainingSignup {
+  id            String   @id @default(cuid())
+  name          String
+  school        String
+  major         String?
+  grade         String?
+  phone         String
+  xhsAccount    String?
+  source        String   @default("public_signup") // public_signup | teacher_list
+  batch         String?
+  accountOpened Boolean  @default(false)
+  completion    String?  // 结业判定：出勤满 3 天 + 作业达标 + 考核合格
+  createdAt     DateTime @default(now())
+
+  @@index([phone, createdAt(sort: Desc)])
+  @@index([batch])
+}
+
+// 补贴核算（总纲 5.2 / 6.5）：对象（学校/老师/学员个人）+ 工种 + 等级 + 人头 + 标准金额 + 申领状态。
+// 与 Order 完全隔离的两套账。
+model SubsidyRecord {
+  id          String   @id @default(cuid())
+  partyType   String   // school | teacher | student
+  partyName   String
+  craft       String?  // 工种
+  level       String?  // 等级：初/中/高/培训合格
+  headcount   Int      @default(1)
+  amountCents Int      @default(0) // 标准金额（单人），总额 = amountCents * headcount
+  status      String   @default("pending") // pending | claimed | settled
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, createdAt(sort: Desc)])
+}
+
+// 代理会员等级（总纲 5.2 / 6.7）：蓝V/黄V/红V，保证金 + 年费 + 权益额度。
+// 复用现有 AgentTier 枚举；保证金/年费/额度均落库，金额用分。
+model MemberTier {
+  id             String    @id @default(cuid())
+  userId         String    @unique
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tier           AgentTier
+  depositCents   Int       // 保证金金额（分）
+  depositStatus  String    @default("pending") // pending | paid | refunded
+  annualFeeCents Int       // 年费金额（分）
+  annualFeeDueAt DateTime? // 年费到期日
+  announceQuota  Int       @default(0) // 发布招募公告额度
+  inviteQuota    Int       @default(0) // 定向邀约额度
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+// 定向邀约（总纲 5.2 / 4.2）：发起方（商家/会员）+ 达人 + 关联招募；不落达人联系方式。
+model Invitation {
+  id           String      @id @default(cuid())
+  senderId     String
+  sender       User        @relation("InvitationSender", fields: [senderId], references: [id], onDelete: Cascade)
+  influencerId String?
+  influencer   Influencer? @relation(fields: [influencerId], references: [id], onDelete: SetNull)
+  recruitId    String?     // 关联招募（不落达人联系方式）
+  note         String?     // 邀约留言（不得含联系方式）
+  status       String      @default("pending") // pending | accepted | declined | expired
+  createdAt    DateTime    @default(now())
+
+  @@index([senderId, status])
+  @@index([influencerId])
+}
+
+// 简历与投递（总纲 5.2 / 4.2）：岗位发布 → 学生投递 → 企业查看、邀约面试。
+model Resume {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  filePath  String
+  status    String   @default("active")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model JobApplication {
+  id        String   @id @default(cuid())
+  jobId     String
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resumeId  String?
+  status    String   @default("pending") // pending | invited | hired | rejected
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([jobId, status])
+  @@index([userId])
+}
+
+// =====================================================================
+// 学生任务（mini-program pages/student-tasks）：商单任务 / 课程作业两种任务类型，
+// 学生领取 → 提交截图 → 审核 → 关联结算。对接 /api/v1/student-tasks。
+// =====================================================================
+
+enum TaskType {
+  coursework
+  commercial
+}
+
+enum TaskStatus {
+  open
+  closed
+}
+
+enum ClaimStatus {
+  CLAIMED
+  SUBMITTED
+  RETURNED
+  APPROVED
+}
+
+model Task {
+  id          String     @id @default(cuid())
+  title       String
+  type        TaskType   @default(commercial)
+  rewardCents Int        @default(0) // 课程作业无收入填 0
+  deadline    DateTime?
+  status      TaskStatus @default(open)
+  ownerId     String?
+  createdAt   DateTime   @default(now())
+  claims      TaskClaim[]
+
+  @@index([status, type])
+}
+
+model TaskClaim {
+  id           String      @id @default(cuid())
+  taskId       String
+  task         Task        @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status       ClaimStatus @default(CLAIMED)
+  proofPath    String?
+  rewardCents  Int         @default(0)
+  settlementId String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@unique([taskId, userId])
+  @@index([userId, status])
+}

@@ -1,0 +1,47 @@
+import { db } from "./db";
+import { canTransitionOrder, type OrderStatus } from "./settlement";
+
+export const maxCents = 2147483647;
+
+export async function advanceOrder(id: string, to: OrderStatus) {
+  const order = await db.order.findUnique({ where: { id }, select: { status: true } });
+  if (!order || !canTransitionOrder(order.status, to)) return false;
+  const updated = await db.order.updateMany({
+    where: { id, status: order.status },
+    data: { status: to, ...(to === "settled" ? { settledAt: new Date() } : {}) },
+  });
+  return updated.count === 1;
+}
+
+export async function generateMonthlySettlements(period: string, now = new Date()) {
+  if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(period)) throw new Error("月份格式无效");
+  const start = new Date(period + "-01T00:00:00+08:00");
+  const [year, month] = period.split("-").map(Number);
+  const end = new Date(Date.UTC(year, month, 1, -8));
+  if (end > now) throw new Error("仅可生成已结束月份的结算单");
+  return db.$transaction(async tx => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${"settlement:" + period}, 0))`;
+    if (await tx.settlement.count({ where: { period } })) return 0;
+    const orders = await tx.order.findMany({
+      where: { status: "settled", settledAt: { gte: start, lt: end } },
+      select: { studentCents: true, platformCents: true, influencer: { select: { userId: true } } },
+    });
+    if (!orders.length) return 0;
+    const students = new Map<string, { orderCount: number; totalCents: number }>();
+    let platform = 0;
+    for (const order of orders) {
+      const userId = order.influencer?.userId;
+      if (!userId) throw new Error("存在未关联学生的历史订单，请先核对");
+      const summary = students.get(userId) ?? { orderCount: 0, totalCents: 0 };
+      summary.orderCount++;
+      summary.totalCents += order.studentCents;
+      students.set(userId, summary);
+      platform += order.platformCents;
+    }
+    if (platform > maxCents || [...students.values()].some(s => s.totalCents > maxCents)) throw new Error("结算金额超出存储上限");
+    return (await tx.settlement.createMany({ data: [
+      { period, party: "platform", orderCount: orders.length, totalCents: platform },
+      ...[...students].map(([userId, summary]) => ({ period, party: "student" as const, userId, ...summary })),
+    ] })).count;
+  });
+}

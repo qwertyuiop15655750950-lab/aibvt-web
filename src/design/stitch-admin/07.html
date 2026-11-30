@@ -1,0 +1,232 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>操作记录与基础设置 — 红薯商书院管理后台</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-red': '#FF2442',
+        'primary': '#BF0029',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FFEDEB',
+        'on-primary-container': '#680012',
+        'surface': '#F5F6F8',
+        'surface-container': '#FFFFFF',
+        'surface-container-low': '#FAFAFB',
+        'surface-container-high': '#ECEEF2',
+        'on-surface': '#18191C',
+        'on-surface-variant': '#61666D',
+        'outline': '#8B919A',
+        'outline-variant': '#E3E5E7',
+        'success': '#0F7B48',
+        'on-success': '#FFFFFF',
+        'success-container': '#E8F7F0',
+        'on-success-container': '#095430',
+        'warning': '#B25E09',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF4E5',
+        'on-warning-container': '#7A3E00',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+        'info': '#165DFF',
+        'on-info': '#FFFFFF',
+        'info-container': '#E8F1FF',
+        'on-info-container': '#0E3FA8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Montserrat"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Montserrat:wght@500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="mobile-backdrop" onclick="toggleMobileNav()" class="fixed inset-0 bg-on-surface/40 z-30 hidden lg:hidden"></div>
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[232px] shrink-0 bg-surface-container border-r border-outline-variant min-h-[1024px] flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter ease-surface-enter" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="h-16 px-gutter-md border-b border-outline-variant flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-gutter-sm"><div class="w-7 h-7 rounded bg-primary flex items-center justify-center text-on-primary font-headline text-title-md">薯</div><div class="flex flex-col"><span class="font-headline text-title-md text-on-surface leading-tight">红薯商书院</span><span class="font-label text-label-md text-on-surface-variant leading-tight">管理后台</span></div></div>
+        <button type="button" onclick="toggleMobileNav()" aria-label="关闭导航" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container-high"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span></button>
+      </div>
+      <nav class="flex-1 overflow-y-auto px-gutter-sm py-gutter-md flex flex-col gap-gutter-lg" aria-label="后台主导航">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="px-gutter-sm font-label text-label-md text-on-surface-variant">工作台</div>
+          <a href="../admin-dashboard/AdminDashboard.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span><span>后台首页</span></a>
+          <a href="../identity-audit/IdentityAudit.html" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">pending_actions</span><span>待办审核</span></span><span class="inline-flex items-center justify-center min-w-[20px] h-5 px-gutter-xs rounded-full bg-primary-container text-on-primary-container font-mono text-mono-sm tabular-nums">14</span></a>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="px-gutter-sm font-label text-label-md text-on-surface-variant">内容管理</div>
+          <a href="../video-list/VideoList.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">video_library</span><span>视频管理</span></a>
+          <a href="../course-management/CourseManagement.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu_book</span><span>课程管理</span></a>
+          <a href="../content-announcements/ContentAnnouncements.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">campaign</span><span>公告管理</span></a>
+          <a href="../content-banners/ContentBanners.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">view_carousel</span><span>首页轮播</span></a>
+          <a href="../content-creators/ContentCreators.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">badge</span><span>达人资料</span></a>
+          <a href="../content-jobs/ContentJobs.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">work</span><span>招聘管理</span></a>
+          <a href="../content-recruits/ContentRecruits.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">group_add</span><span>招募管理</span></a>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="px-gutter-sm font-label text-label-md text-on-surface-variant">用户管理</div>
+          <a href="../user-management/UserManagement.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">manage_accounts</span><span>用户与身份</span></a>
+          <a href="../identity-audit/IdentityAudit.html" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">verified_user</span><span>身份审核</span></span><span class="font-mono text-mono-sm tabular-nums">6</span></a>
+          <a href="../signup-audit/SignupAudit.html" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">assignment_ind</span><span>报名审核</span></span><span class="font-mono text-mono-sm tabular-nums">8</span></a>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="px-gutter-sm font-label text-label-md text-on-surface-variant">系统</div>
+          <a href="../system-admin/SystemAdmin.html" onclick="switchSysTab(&#39;logs&#39;)" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-primary-container text-on-primary-container font-label text-label-lg"><span class="material-symbols-outlined text-title-lg text-brand-red" aria-hidden="true">history</span><span>操作记录</span></a>
+          <a href="#settings" onclick="switchSysTab(&#39;settings&#39;)" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-lg"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span><span>基础设置</span></a>
+        </div>
+      </nav>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-16 bg-surface-container border-b border-outline-variant px-gutter-lg flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-gutter-sm"><button type="button" onclick="toggleMobileNav()" aria-label="打开导航菜单" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-outline-variant text-on-surface hover:bg-surface-container-high"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span></button><h1 class="font-headline text-headline-md text-on-surface">系统与操作记录</h1></div>
+        <div class="flex items-center gap-gutter-md"><div class="flex items-center gap-gutter-sm"><div class="w-7 h-7 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center font-label text-label-md">林</div><span class="font-body text-body-md text-on-surface hidden sm:inline">林运营（管理员）</span></div><button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-outline-variant text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">logout</span><span>退出</span></button></div>
+      </header>
+
+      <main class="flex-1 p-gutter-lg max-w-6xl w-full mx-auto flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-xs bg-surface-container border border-outline-variant rounded p-gutter-xs w-fit">
+          <button type="button" onclick="switchSysTab(&#39;logs&#39;)" id="sys-tab-logs" class="px-gutter-md py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-lg">操作记录</button>
+          <button type="button" onclick="switchSysTab(&#39;settings&#39;)" id="sys-tab-settings" class="px-gutter-md py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg">基础设置（含历史资料）</button>
+        </div>
+
+        <!-- TAB 1: Audit Logs -->
+        <section id="sys-view-logs" class="bg-surface-container border border-outline-variant rounded-md overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-container-low border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant whitespace-nowrap">操作时间</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant whitespace-nowrap">操作人</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant whitespace-nowrap">模块／动作</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant whitespace-nowrap">操作对象</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-on-surface-variant whitespace-nowrap">结果</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant">
+                <tr class="hover:bg-surface-container-low">
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-11-20 19:20:11</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface">林运营（管理员）</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant">课程管理 · 发布课程</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface">校园博主冷启动实战课</td>
+                  <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-md">成功</span></td>
+                </tr>
+                <tr class="hover:bg-surface-container-low">
+                  <td class="px-gutter-md py-gutter-md font-mono text-mono-sm text-on-surface-variant tabular-nums">2026-11-20 18:05:40</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface">林运营（管理员）</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface-variant">达人资料 · 设为隐藏</td>
+                  <td class="px-gutter-md py-gutter-md font-body text-body-md text-on-surface">阿哲拍校园</td>
+                  <td class="px-gutter-md py-gutter-md"><span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container font-label text-label-md">成功</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- TAB 2: Basic Settings + Historical Data Entry -->
+        <section id="sys-view-settings" class="hidden flex-col gap-gutter-md">
+          <div class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <h2 class="font-headline text-title-lg text-on-surface">平台基础设置</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs"><span class="font-label text-label-lg text-on-surface">平台名称</span><input type="text" value="红薯商书院" class="w-full px-gutter-md py-gutter-sm bg-surface-container border border-outline-variant rounded font-body text-body-md text-on-surface"></label>
+              <label class="flex flex-col gap-gutter-xs"><span class="font-label text-label-lg text-on-surface">客服联系说明</span><input type="text" value="工作日 09:30 - 18:30 在线响应" class="w-full px-gutter-md py-gutter-sm bg-surface-container border border-outline-variant rounded font-body text-body-md text-on-surface"></label>
+            </div>
+            <div class="flex justify-end">
+              <button type="button" class="px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90">保存基础设置</button>
+            </div>
+          </div>
+
+          <!-- Collapsible Low-Frequency Settings & Historical Data Entry -->
+          <div class="bg-surface-container border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 class="font-headline text-title-md text-on-surface">历史资料（旧博主资料维护入口）</h2>
+                <p class="font-body text-body-md text-on-surface-variant">属于早期历史数据迁移与归档入口，仅供低频数据核对与清理使用。</p>
+              </div>
+              <button type="button" onclick="document.getElementById(&#39;legacy-data-panel&#39;).classList.toggle(&#39;hidden&#39;)" class="px-gutter-md py-gutter-xs rounded border border-outline-variant bg-surface-container text-on-surface font-label text-label-lg hover:bg-surface-container-high">展开历史资料</button>
+            </div>
+            <div id="legacy-data-panel" class="hidden pt-gutter-md mt-gutter-xs border-t border-outline-variant">
+              <p class="font-body text-body-md text-on-surface-variant">当前有 42 条历史旧博主归档记录（只读归档视图），如需迁移至新版“达人资料”，请联系系统管理员执行批处理脚本。</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script>
+    function toggleMobileNav() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); document.getElementById('mobile-backdrop').classList.toggle('hidden'); }
+    function switchSysTab(tab) {
+      var l = document.getElementById('sys-view-logs'), s = document.getElementById('sys-view-settings');
+      var bl = document.getElementById('sys-tab-logs'), bs = document.getElementById('sys-tab-settings');
+      if (tab === 'logs') {
+        l.classList.remove('hidden'); s.classList.add('hidden'); s.classList.remove('flex');
+        bl.className = 'px-gutter-md py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-lg';
+        bs.className = 'px-gutter-md py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg';
+      } else {
+        s.classList.remove('hidden'); s.classList.add('flex'); l.classList.add('hidden');
+        bs.className = 'px-gutter-md py-gutter-xs rounded bg-primary-container text-on-primary-container font-label text-label-lg';
+        bl.className = 'px-gutter-md py-gutter-xs rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-lg';
+      }
+    }
+  </script>
+
+
+</body></html>

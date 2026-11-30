@@ -1,0 +1,1 @@
+ALTER TABLE "Verification" ADD COLUMN "revision" INTEGER NOT NULL DEFAULT 0;

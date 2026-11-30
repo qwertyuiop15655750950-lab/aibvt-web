@@ -1,0 +1,24 @@
+# 依赖
+node_modules/
+.next/
+out/
+
+# 环境变量（真实密钥/密码，严禁提交）
+.env
+.env.local
+.env.*.local
+
+# 上传与运行时文件
+uploads/
+public/uploads/
+public/carousel/
+
+# 日志与临时
+*.log
+.DS_Store
+
+# TypeScript 构建
+*.tsbuildinfo
+
+.env.*
+!.env.example
