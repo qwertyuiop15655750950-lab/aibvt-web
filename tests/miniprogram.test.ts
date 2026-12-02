@@ -320,7 +320,7 @@ test("课程与达人页面渲染后台数据而不是写死演示卡",()=>{
  expect(talents).not.toContain("林知夏");
 });
 test("后台相对资源地址转换为小程序可访问的服务器地址",()=>{
- expect(net.assetUrl("/uploads/a.webp")).toBe("https://api.aidpt.com/uploads/a.webp");
+ expect(net.assetUrl("/uploads/a.webp")).toBe("https://xhskol.com/uploads/a.webp");
  expect(net.assetUrl("https://cdn.example.com/a.webp")).toBe("https://cdn.example.com/a.webp");
  expect(net.assetUrl("")).toBe("");
 });

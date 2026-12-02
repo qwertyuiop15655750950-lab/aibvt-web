@@ -7,7 +7,7 @@
 ## 0. 技术栈与命令
 
 - 后端：Next.js 15 + React 19 + TypeScript（strict）+ Prisma 6 + PostgreSQL；接口在 `src/app/api/v1/**/route.ts`，纯函数在 `src/lib/**`，测试在 `tests/**`（vitest）。
-- 小程序：原生微信小程序（`~/Downloads/aibvt-mini`），接口域名 `https://api.aidpt.com`。
+- 小程序：原生微信小程序（`~/Downloads/aibvt-mini`），接口域名 `https://xhskol.com`。
 - 本机可用命令（Node 在 `/Users/lisime/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node`）：
   - `prisma validate --schema prisma/schema.prisma`（需设 `DATABASE_URL` 占位）
   - `prisma generate`
@@ -70,7 +70,7 @@
 
 7. 把 `src/lib/rate-limit.ts` 挂到更多写接口（verification、applications、merchant 写操作）。
 8. 结构化日志 + `/api/health` 已有，补 `/metrics` 或接入阿里云监控；关键错误告警。
-9. **重写 `ARCHITECTURE.md`**：现文档写的是 AWS Lightsail，实际是阿里云（OSS + SMS + api.aidpt.com），必须改成现状。
+9. **重写 `ARCHITECTURE.md`**：现文档写的是 AWS Lightsail，实际是阿里云（OSS + SMS + xhskol.com），必须改成现状。
 10. 两端纳入 Git + CI：后端 `vitest` + `prisma generate` + `next build`；小程序 `node --test tests/*.cjs`。
 11. `next.config.ts` CSP 收窄 `'unsafe-inline'`（script 去 unsafe-inline，style 用 hash/nonce），`img-src` 收敛到本站+OSS。
 12. **小程序功能开关收口**：`utils/features.js` 13 项全 false，但页面/入口还在；统一「未开放入口用 wx:if 收起或显示『即将开放』」，避免点了吃错误。

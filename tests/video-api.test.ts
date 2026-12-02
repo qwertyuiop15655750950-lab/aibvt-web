@@ -49,11 +49,11 @@ test("私有桶元数据失败按OSS存储类型回滚", async () => {
   expect(m.remove).toHaveBeenCalledWith("videos/id.mp4", "oss");
 });
 test("HTTPS反向代理的同站请求可以上传，外站不能冒用转发头", async () => {
-  const make = (origin: string, protocol = "https") => new Request("http://127.0.0.1:3002/api/v1/admin/videos", { method: "POST", body: "video", headers: { host: "api.aidpt.com", "x-forwarded-proto": protocol, origin, "x-file-size": "5", "x-video-title": "test" } });
-  expect((await POST(make("https://api.aidpt.com"))).status).toBe(201);
-  expect((await POST(make("https://api.aidpt.com", "https, https"))).status).toBe(201);
+  const make = (origin: string, protocol = "https") => new Request("http://127.0.0.1:3002/api/v1/admin/videos", { method: "POST", body: "video", headers: { host: "xhskol.com", "x-forwarded-proto": protocol, origin, "x-file-size": "5", "x-video-title": "test" } });
+  expect((await POST(make("https://xhskol.com"))).status).toBe(201);
+  expect((await POST(make("https://xhskol.com", "https, https"))).status).toBe(201);
   m.save.mockClear();
-  for (const origin of ["https://evil.example", "http://api.aidpt.com", "https://api.aidpt.com.evil.example", "null"]) {
+  for (const origin of ["https://evil.example", "http://xhskol.com", "https://xhskol.com.evil.example", "null"]) {
     expect((await POST(make(origin))).status).toBe(403);
   }
   expect(m.save).not.toHaveBeenCalled();

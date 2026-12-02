@@ -1,5 +1,5 @@
 import { writeFileSync } from 'node:fs';
-const base = 'https://api.aidpt.com';
+const base = 'https://xhskol.com';
 const checks = [
 ['GET','/api/health',200],['GET','/api/me/merchant-nav',200],
 ...['home','announcements','courses','hot-notes','influencers','jobs','recruits'].map(p=>['GET','/api/v1/'+p,200]),

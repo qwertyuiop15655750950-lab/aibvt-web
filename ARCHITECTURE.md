@@ -1,6 +1,6 @@
 # 校园达人平台架构
 
-后端和网站使用 Next.js 15、React 19、TypeScript、Prisma 6 和 PostgreSQL。微信小程序使用原生框架，生产 API 地址为 `https://api.aidpt.com`。网站域名为 `xhskol.com`。
+后端和网站使用 Next.js 15、React 19、TypeScript、Prisma 6 和 PostgreSQL。微信小程序使用原生框架，生产 API 地址为 `https://xhskol.com`。网站域名为 `xhskol.com`。
 
 ## 生产部署
 

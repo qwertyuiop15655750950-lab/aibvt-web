@@ -7,7 +7,7 @@ import { publicContent } from "../src/lib/content-guard";
 
 const load = createRequire(import.meta.url);
 const net = load("../miniprogram/utils/request.js");
-const base = "https://api.aidpt.com";
+const base = "https://xhskol.com";
 const card = "320000200001010001";
 const token = "sensitive-fixture-token";
 const storage = new Map<string, unknown>();
