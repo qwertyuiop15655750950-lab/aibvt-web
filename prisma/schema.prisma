@@ -24,7 +24,11 @@ model User {
   avatarUrl             String?
   role                  Role              @default(member)
   memberType            MemberType?
+  province              String?
   city                  String?
+  district              String?
+  street                String?
+  regionLevel           String?
   status                UserStatus        @default(active)
   createdAt             DateTime          @default(now())
   applications          Application[]
@@ -262,7 +266,11 @@ model Influencer {
   name               String
   platform           Platform
   track              Track
+  province           String?
   city               String?
+  district           String?
+  street             String?
+  regionLevel        String?
   followerText       String?
   // 粉丝数（整数）与达人等级：总纲 5.1 新增，支撑分级公开展示（6.3）。
   // fansCount 由 followerText 解析/导入回填；tier 随 fansCount 更新同步落库，不人工逐个标级。
@@ -284,6 +292,8 @@ model Influencer {
   @@unique([name, platform, track])
   @@index([track, platform, status])
   @@index([fansCount])
+  @@index([province, district])
+  @@index([city])
 }
 
 // 达人分级（总纲 6.3）：按粉丝数自动落档。注意与 Influencer.amateur 布尔（笔记素人隐藏标记）是不同概念。
@@ -337,7 +347,11 @@ model Application {
   id               String            @id @default(cuid())
   userId           String?
   user             User?             @relation(fields: [userId], references: [id])
+  province         String?
   city             String
+  district         String?
+  street           String?
+  regionLevel      String?
   track            Track
   tags             CreatorTag[]      @default([])
   contact          String
@@ -356,6 +370,7 @@ model Application {
   @@index([status, createdAt(sort: Desc)])
   @@index([email])
   @@index([userId])
+  @@index([province, district])
 }
 
 model CreatorContract {
@@ -404,6 +419,11 @@ model Job {
   title           String
   category        JobCat
   headcount       Int
+  province        String?
+  city            String?
+  district        String?
+  street          String?
+  regionLevel     String?
   location        String           @default("")
   jobType         String           @default("")
   experience      String           @default("")
@@ -422,6 +442,8 @@ model Job {
   jobApplications JobApplication[]
 
   @@index([ownerId])
+  @@index([province, district])
+  @@index([city])
 }
 
 enum JobCat {
@@ -433,7 +455,13 @@ enum JobCat {
 model Recruit {
   id           String        @id @default(cuid())
   title        String
+  // 全国地区：province 为省（直辖市 / 香港 / 澳门为市名），city 为地级市，district / street 为区县 / 街道；
+  // city 保留给旧数据与页面展示，新写入同时记录结构化地区（见 src/lib/region.ts）。
+  province     String?
   city         String
+  district     String?
+  street       String?
+  regionLevel  String?
   place        String
   eventAt      DateTime
   content      String
@@ -453,6 +481,9 @@ model Recruit {
   owner        User?         @relation(fields: [ownerId], references: [id])
   applications Application[]
   createdAt    DateTime      @default(now())
+
+  @@index([province, district])
+  @@index([city])
 }
 
 enum RecruitStatus {
