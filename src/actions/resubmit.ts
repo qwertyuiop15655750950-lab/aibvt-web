@@ -9,7 +9,11 @@
 // "use server" — submitVerification/reviewVerification take raw ids
 // and must never be directly callable by a client.)
 import { auth } from "@/lib/auth";
-import { submitVerification, type VerificationFields, type VerificationFiles } from "./verification";
+import {
+  submitVerification,
+  type VerificationFields,
+  type VerificationFiles,
+} from "./verification";
 
 export async function resubmitVerification(fd: FormData): Promise<{ ok: boolean; error?: string }> {
   const session = await auth();

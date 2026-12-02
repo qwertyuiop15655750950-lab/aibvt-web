@@ -16,7 +16,11 @@ describe("实名 7 天脱敏与删图", () => {
 
   beforeAll(async () => {
     process.env.UPLOAD_DIR = TMP;
-    userId = (await db.user.create({ data: { email: `${TAG}@test.local`, passwordHash: "!", role: "member" } })).id;
+    userId = (
+      await db.user.create({
+        data: { email: `${TAG}@test.local`, passwordHash: "!", role: "member" },
+      })
+    ).id;
     const dir = path.join(TMP, "verification", userId);
     mkdirSync(dir, { recursive: true });
     fileRel = `verification/${userId}/id-front-1.jpg`;
@@ -66,12 +70,18 @@ describe("实名 7 天脱敏与删图", () => {
   test("删图失败保留数据库路径，修复后重试", async () => {
     const dir = path.join(TMP, "cannot-unlink");
     mkdirSync(dir);
-    await db.verification.update({ where: { userId }, data: {
-      idCardNo: encryptIdCard(ID), licenseFile: "cannot-unlink",
-    } });
+    await db.verification.update({
+      where: { userId },
+      data: {
+        idCardNo: encryptIdCard(ID),
+        licenseFile: "cannot-unlink",
+      },
+    });
     const failed = await cleanupExpiredVerifications();
     expect(failed.failed).toBeGreaterThanOrEqual(1);
-    expect((await db.verification.findUniqueOrThrow({ where: { userId } })).licenseFile).toBe("cannot-unlink");
+    expect((await db.verification.findUniqueOrThrow({ where: { userId } })).licenseFile).toBe(
+      "cannot-unlink",
+    );
     rmSync(dir, { recursive: true });
     await cleanupExpiredVerifications();
     const row = await db.verification.findUniqueOrThrow({ where: { userId } });

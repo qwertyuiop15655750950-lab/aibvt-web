@@ -12,21 +12,68 @@ describe("三端公开读取服务层", () => {
 
   beforeAll(async () => {
     const six = Array.from({ length: 6 }, (_, i) => i);
-    await db.hotNote.createMany({ data: six.map(i => ({ title: `${TAG}-${i}`, creatorName: TAG, platform: "shipinhao", track: "lvyou", likes: i + 1, status: "published" })) });
-    await db.recruit.createMany({ data: six.map(i => ({ title: `${TAG}-${i}`, city: "测试", place: TAG, eventAt: new Date(), content: TAG })) });
-    await db.job.createMany({ data: six.map(i => ({ title: `${TAG}-${i}`, category: "yunying", headcount: 1, requirements: TAG, applyMethod: TAG, status: "published" })) });
-    amateurId = (await db.influencer.create({
-      data: { name: `${TAG}-素人`, platform: "douyin", track: "meiye", amateur: true, status: "published" },
-    })).id;
-    normalId = (await db.influencer.create({
-      data: { name: `${TAG}-正常`, platform: "xiaohongshu", track: "meizhuang", amateur: false, status: "published",
-        isDirectLink: false, workUrl: "https://example.test/reference" },
-    })).id;
+    await db.hotNote.createMany({
+      data: six.map((i) => ({
+        title: `${TAG}-${i}`,
+        creatorName: TAG,
+        platform: "shipinhao",
+        track: "lvyou",
+        likes: i + 1,
+        status: "published",
+      })),
+    });
+    await db.recruit.createMany({
+      data: six.map((i) => ({
+        title: `${TAG}-${i}`,
+        city: "测试",
+        place: TAG,
+        eventAt: new Date(),
+        content: TAG,
+      })),
+    });
+    await db.job.createMany({
+      data: six.map((i) => ({
+        title: `${TAG}-${i}`,
+        category: "yunying",
+        headcount: 1,
+        requirements: TAG,
+        applyMethod: TAG,
+        status: "published",
+      })),
+    });
+    amateurId = (
+      await db.influencer.create({
+        data: {
+          name: `${TAG}-素人`,
+          platform: "douyin",
+          track: "meiye",
+          amateur: true,
+          status: "published",
+        },
+      })
+    ).id;
+    normalId = (
+      await db.influencer.create({
+        data: {
+          name: `${TAG}-正常`,
+          platform: "xiaohongshu",
+          track: "meizhuang",
+          amateur: false,
+          status: "published",
+          isDirectLink: false,
+          workUrl: "https://example.test/reference",
+        },
+      })
+    ).id;
   });
 
   afterAll(async () => {
     const where = { title: { startsWith: `${TAG}-` } };
-    await Promise.all([db.hotNote.deleteMany({ where }), db.recruit.deleteMany({ where }), db.job.deleteMany({ where })]);
+    await Promise.all([
+      db.hotNote.deleteMany({ where }),
+      db.recruit.deleteMany({ where }),
+      db.job.deleteMany({ where }),
+    ]);
     await db.influencer.deleteMany({ where: { name: { contains: TAG } } });
     await db.$disconnect();
   });
@@ -57,7 +104,9 @@ describe("三端公开读取服务层", () => {
     ]);
     expect((await (await influencer(req, context)).json()).data).toMatchObject({ workUrl: null });
     await db.influencer.update({ where: { id: normalId }, data: { isDirectLink: true } });
-    expect((await (await influencer(req, context)).json()).data).toMatchObject({ workUrl: "https://example.test/reference" });
+    expect((await (await influencer(req, context)).json()).data).toMatchObject({
+      workUrl: "https://example.test/reference",
+    });
   });
 
   test("listHotNotes 数据库级按热度降序、名次连续", async () => {

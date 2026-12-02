@@ -25,7 +25,14 @@ export async function GET(req: Request) {
       where: { userId: user.id },
       orderBy: [{ createdAt: "desc" }],
       take: 100,
-      select: { id: true, taskId: true, status: true, rewardCents: true, settlementId: true, proofPath: true },
+      select: {
+        id: true,
+        taskId: true,
+        status: true,
+        rewardCents: true,
+        settlementId: true,
+        proofPath: true,
+      },
     }),
   ]);
   return jsonResponse(
@@ -35,13 +42,16 @@ export async function GET(req: Request) {
         id: c.id,
         taskId: c.taskId,
         status: c.status,
-        reward: c.rewardCents > 0 ? { amountCents: c.rewardCents, settlementId: c.settlementId } : null,
+        reward:
+          c.rewardCents > 0 ? { amountCents: c.rewardCents, settlementId: c.settlementId } : null,
       })),
     }),
   );
 }
 
-const claimSchema = z.object({ action: z.literal("claim"), taskId: z.string().trim().min(1).max(100) }).strict();
+const claimSchema = z
+  .object({ action: z.literal("claim"), taskId: z.string().trim().min(1).max(100) })
+  .strict();
 
 export async function POST(req: Request) {
   const user = await activeApiUser(req);
@@ -50,7 +60,9 @@ export async function POST(req: Request) {
   if (!input.success) return jsonResponse(fail("领取参数无效", ApiErrorCode.BAD_REQUEST), 400);
   const task = await db.task.findFirst({ where: { id: input.data.taskId, status: "open" } });
   if (!task) return jsonResponse(fail("任务不存在或已关闭", ApiErrorCode.NOT_FOUND), 404);
-  const existing = await db.taskClaim.findUnique({ where: { taskId_userId: { taskId: task.id, userId: user.id } } });
+  const existing = await db.taskClaim.findUnique({
+    where: { taskId_userId: { taskId: task.id, userId: user.id } },
+  });
   if (existing) return jsonResponse(ok({ id: existing.id }, "已领取"));
   const created = await db.taskClaim.create({
     data: {
@@ -70,7 +82,8 @@ export async function PUT(req: Request) {
   const user = await activeApiUser(req);
   if (!user) return jsonResponse(fail("未登录", ApiErrorCode.UNAUTHORIZED), 401);
   const claimId = (req.headers.get("x-task-claim-id") ?? "").trim();
-  if (!claimId || claimId.length > 100) return jsonResponse(fail("缺少交付记录标识", ApiErrorCode.BAD_REQUEST), 400);
+  if (!claimId || claimId.length > 100)
+    return jsonResponse(fail("缺少交付记录标识", ApiErrorCode.BAD_REQUEST), 400);
   const claim = await db.taskClaim.findFirst({ where: { id: claimId, userId: user.id } });
   if (!claim) return jsonResponse(fail("交付记录不存在", ApiErrorCode.NOT_FOUND), 404);
   const buf = Buffer.from(await req.arrayBuffer());
@@ -78,11 +91,18 @@ export async function PUT(req: Request) {
     return jsonResponse(fail("请上传 5MB 以内的图片截图", ApiErrorCode.BAD_REQUEST), 400);
   }
   const ext = sniffImageExt(buf);
-  if (!ext) return jsonResponse(fail("请上传有效的图片截图（jpg/png/webp）", ApiErrorCode.BAD_REQUEST), 400);
+  if (!ext)
+    return jsonResponse(
+      fail("请上传有效的图片截图（jpg/png/webp）", ApiErrorCode.BAD_REQUEST),
+      400,
+    );
   const rel = `task-proofs/${claimId}-${Date.now()}.${ext}`;
   const abs = path.join(getUploadDir(), rel);
   await mkdir(path.dirname(abs), { recursive: true });
   await writeFile(abs, buf);
-  await db.taskClaim.update({ where: { id: claimId }, data: { proofPath: rel, status: "SUBMITTED" } });
+  await db.taskClaim.update({
+    where: { id: claimId },
+    data: { proofPath: rel, status: "SUBMITTED" },
+  });
   return jsonResponse(ok({ id: claimId, status: "SUBMITTED" }, "已提交，待审核"));
 }

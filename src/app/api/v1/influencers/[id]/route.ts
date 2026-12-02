@@ -6,7 +6,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
   try {
     const row = await getInfluencer(id);
-    return row ? publicJson(ok(row)) : jsonResponse(fail("达人不存在或不可见", ApiErrorCode.NOT_FOUND), 404);
+    return row
+      ? publicJson(ok(row))
+      : jsonResponse(fail("达人不存在或不可见", ApiErrorCode.NOT_FOUND), 404);
   } catch {
     return jsonResponse(fail("达人资料加载失败，请重试", ApiErrorCode.INTERNAL), 503);
   }

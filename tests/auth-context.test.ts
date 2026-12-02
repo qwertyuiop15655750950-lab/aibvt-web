@@ -35,7 +35,9 @@ describe("auth-context JWT", () => {
 
 describe("auth-context bearer extraction", () => {
   test("parses Authorization bearer (case-insensitive)", () => {
-    expect(bearerFromHeaders(new Headers({ Authorization: "Bearer abc.def.ghi" }))).toBe("abc.def.ghi");
+    expect(bearerFromHeaders(new Headers({ Authorization: "Bearer abc.def.ghi" }))).toBe(
+      "abc.def.ghi",
+    );
     expect(bearerFromHeaders(new Headers({ authorization: "bearer x" }))).toBe("x");
     expect(bearerFromHeaders(new Headers())).toBeNull();
     expect(bearerFromHeaders(new Headers({ Authorization: "Basic y" }))).toBeNull();
@@ -47,8 +49,10 @@ describe("auth-context resolution", () => {
   const prevJwt = process.env.JWT_SECRET;
 
   afterEach(() => {
-    if (prevSecret === undefined) delete process.env.NEXTAUTH_SECRET; else process.env.NEXTAUTH_SECRET = prevSecret;
-    if (prevJwt === undefined) delete process.env.JWT_SECRET; else process.env.JWT_SECRET = prevJwt;
+    if (prevSecret === undefined) delete process.env.NEXTAUTH_SECRET;
+    else process.env.NEXTAUTH_SECRET = prevSecret;
+    if (prevJwt === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = prevJwt;
   });
 
   test("Bearer wins over session fallback", async () => {
@@ -56,10 +60,13 @@ describe("auth-context resolution", () => {
     process.env.JWT_SECRET = SECRET;
     const token = signJwt({ sub: "u_bearer", role: "member" }, SECRET, 3600);
     let called = false;
-    const ctx = await getAuthContext(new Headers({ Authorization: `Bearer ${token}` }), async () => {
-      called = true;
-      return { user: { id: "u_session", role: "admin" } };
-    });
+    const ctx = await getAuthContext(
+      new Headers({ Authorization: `Bearer ${token}` }),
+      async () => {
+        called = true;
+        return { user: { id: "u_session", role: "admin" } };
+      },
+    );
     expect(ctx).toEqual({ id: "u_bearer", role: "member" });
     expect(called).toBe(false);
   });
@@ -67,10 +74,13 @@ describe("auth-context resolution", () => {
   test("invalid bearer does not fall back", async () => {
     process.env.JWT_SECRET = SECRET;
     let called = false;
-    const ctx = await getAuthContext(new Headers({ Authorization: "Bearer bad.token.here" }), async () => {
-      called = true;
-      return { user: { id: "u_session", role: "admin" } };
-    });
+    const ctx = await getAuthContext(
+      new Headers({ Authorization: "Bearer bad.token.here" }),
+      async () => {
+        called = true;
+        return { user: { id: "u_session", role: "admin" } };
+      },
+    );
     expect(ctx).toBeNull();
     expect(called).toBe(false);
   });
@@ -88,7 +98,9 @@ describe("auth-context resolution", () => {
   });
 
   test("no bearer falls back to session", async () => {
-    const ctx = await getAuthContext(new Headers(), async () => ({ user: { id: "u_session", role: "super_admin" } }));
+    const ctx = await getAuthContext(new Headers(), async () => ({
+      user: { id: "u_session", role: "super_admin" },
+    }));
     expect(ctx).toEqual({ id: "u_session", role: "super_admin" });
   });
 

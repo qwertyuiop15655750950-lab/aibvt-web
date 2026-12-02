@@ -9,7 +9,10 @@ const inputCls = "w-full rounded-xl border px-3 py-2 text-sm";
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <button disabled={pending} className="rounded-full bg-[#ff2442] px-5 py-2 text-sm text-white disabled:opacity-60">
+    <button
+      disabled={pending}
+      className="rounded-full bg-[#ff2442] px-5 py-2 text-sm text-white disabled:opacity-60"
+    >
       {pending ? "保存中…" : "保存课程，下一步添加课时"}
     </button>
   );
@@ -46,9 +49,14 @@ export default function CoursePublisher({
 
   return (
     <form action={action} className="mt-4 space-y-4 rounded-2xl border p-4">
-      <p className="text-sm text-neutral-600">填写标题、选择分类即可保存。封面与其他信息可稍后补充；此处仅上传封面，不上传视频。</p>
+      <p className="text-sm text-neutral-600">
+        填写标题、选择分类即可保存。封面与其他信息可稍后补充；此处仅上传封面，不上传视频。
+      </p>
       <div
-        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
         onDragLeave={() => setDragging(false)}
         onDrop={(e) => {
           e.preventDefault();
@@ -78,8 +86,14 @@ export default function CoursePublisher({
           </div>
         )}
       </div>
-      <input ref={inputRef} name="cover" type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
-        onChange={(e) => accept(e.target.files?.[0])} />
+      <input
+        ref={inputRef}
+        name="cover"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        onChange={(e) => accept(e.target.files?.[0])}
+      />
       {fileName && <p className="text-xs text-neutral-500">已选择：{fileName}</p>}
 
       <input name="title" required placeholder="课程标题" className={inputCls} />
@@ -95,54 +109,73 @@ export default function CoursePublisher({
             <label
               key={c.id}
               className={`cursor-pointer rounded-full border px-4 py-1.5 text-sm ${
-                categoryId === c.id ? "border-[#ff2442] bg-[#ff2442] text-white" : "border-neutral-300 text-neutral-700"
+                categoryId === c.id
+                  ? "border-[#ff2442] bg-[#ff2442] text-white"
+                  : "border-neutral-300 text-neutral-700"
               }`}
             >
               <input
-                type="radio" name="categoryId" value={c.id} required className="sr-only"
+                type="radio"
+                name="categoryId"
+                value={c.id}
+                required
+                className="sr-only"
                 checked={categoryId === c.id}
                 onChange={() => setCategoryId(c.id)}
               />
               {c.name}
             </label>
           ))}
-          {categories.length === 0 && <p className="text-xs text-neutral-400">请先在分类里创建课程大类</p>}
+          {categories.length === 0 && (
+            <p className="text-xs text-neutral-400">请先在分类里创建课程大类</p>
+          )}
         </div>
       </div>
 
       <details className="rounded-xl border p-3">
-        <summary className="cursor-pointer select-none text-sm text-neutral-600">更多设置（难度、来源、讲师、时长，可选）</summary>
+        <summary className="cursor-pointer select-none text-sm text-neutral-600">
+          更多设置（难度、来源、讲师、时长，可选）
+        </summary>
         <div className="mt-3 space-y-2">
-      <div className="grid gap-2 sm:grid-cols-2">
-        <select name="difficulty" defaultValue="beginner" className={inputCls}>
-          <option value="beginner">新手</option>
-          <option value="intermediate">进阶</option>
-          <option value="advanced">高阶</option>
-        </select>
-        <select name="source" defaultValue="owned" className={inputCls}>
-          <option value="owned">自有</option>
-          <option value="external">外链</option>
-          <option value="licensed">授权</option>
-        </select>
-      </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <select name="difficulty" defaultValue="beginner" className={inputCls}>
+              <option value="beginner">新手</option>
+              <option value="intermediate">进阶</option>
+              <option value="advanced">高阶</option>
+            </select>
+            <select name="source" defaultValue="owned" className={inputCls}>
+              <option value="owned">自有</option>
+              <option value="external">外链</option>
+              <option value="licensed">授权</option>
+            </select>
+          </div>
 
-      <input name="teacher" placeholder="讲师（选填）" className={inputCls} />
-      <input name="sourceUrl" placeholder="原平台播放链接（外链课必填）" className={inputCls} />
-      <input name="durationMin" type="number" min={0} placeholder="时长（分钟，选填）" className={inputCls} />
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="isSample" /> 标记为示例条目
-      </label>
+          <input name="teacher" placeholder="讲师（选填）" className={inputCls} />
+          <input name="sourceUrl" placeholder="原平台播放链接（外链课必填）" className={inputCls} />
+          <input
+            name="durationMin"
+            type="number"
+            min={0}
+            placeholder="时长（分钟，选填）"
+            className={inputCls}
+          />
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="isSample" /> 标记为示例条目
+          </label>
 
-      {samples.length > 0 && (
-        <div>
-          <p className="mb-1 text-sm text-neutral-500">正式替换示例（选填）</p>
-          <select name="replaceSampleId" defaultValue="" className={inputCls}>
-            <option value="">不替换</option>
-            {samples.map((s) => (<option key={s.id} value={s.id}>{s.title}</option>))}
-          </select>
-        </div>
-      )}
-
+          {samples.length > 0 && (
+            <div>
+              <p className="mb-1 text-sm text-neutral-500">正式替换示例（选填）</p>
+              <select name="replaceSampleId" defaultValue="" className={inputCls}>
+                <option value="">不替换</option>
+                {samples.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
       </details>
 

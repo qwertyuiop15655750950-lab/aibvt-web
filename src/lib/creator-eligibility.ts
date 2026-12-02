@@ -22,5 +22,8 @@ export async function lockCreator(tx: Prisma.TransactionClient, userId: string) 
 
 // 已有接单入口及将来的定向邀约应以收件人的数据库状态为准。
 export async function canTakeCreatorWork(tx: Prisma.TransactionClient, userId: string) {
-  return !!(await tx.user.findFirst({ where: { id: userId, ...signedCreatorWhere }, select: { id: true } }));
+  return !!(await tx.user.findFirst({
+    where: { id: userId, ...signedCreatorWhere },
+    select: { id: true },
+  }));
 }

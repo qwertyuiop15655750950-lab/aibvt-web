@@ -13,7 +13,9 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return {
-      beforeFiles: [{ source: "/uploads/contracts/:path*", destination: "/api/v1/contracts-static-denied" }],
+      beforeFiles: [
+        { source: "/uploads/contracts/:path*", destination: "/api/v1/contracts-static-denied" },
+      ],
       afterFiles: [],
       fallback: [],
     };
@@ -23,7 +25,10 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: [
-          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains; preload",
+          },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

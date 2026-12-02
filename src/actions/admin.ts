@@ -36,18 +36,35 @@ function revalidateType(type: Publishable, id?: string) {
 // 并记一条 `${type}.sample-replaced` 审计。示例标记只能经此流程去掉，
 // 更新（update*）接口一律不接受 isSample 字段，发布（publishContent）仍拦截 isSample。
 async function consumeReplaceSample(
-  tx: { [k: string]: { findUnique: (a: { where: { id: string } }) => Promise<{ isSample?: boolean } | null>; delete: (a: { where: { id: string } }) => Promise<unknown> } | { create: (a: { data: Record<string, unknown> }) => Promise<unknown> } },
+  tx: {
+    [k: string]:
+      | {
+          findUnique: (a: { where: { id: string } }) => Promise<{ isSample?: boolean } | null>;
+          delete: (a: { where: { id: string } }) => Promise<unknown>;
+        }
+      | { create: (a: { data: Record<string, unknown> }) => Promise<unknown> };
+  },
   type: Publishable,
   sampleId: string,
   actorId: string,
 ) {
-  const model = tx[type] as { findUnique: (a: { where: { id: string } }) => Promise<{ isSample?: boolean } | null>; delete: (a: { where: { id: string } }) => Promise<unknown> };
+  const model = tx[type] as {
+    findUnique: (a: { where: { id: string } }) => Promise<{ isSample?: boolean } | null>;
+    delete: (a: { where: { id: string } }) => Promise<unknown>;
+  };
   const row = await model.findUnique({ where: { id: sampleId } });
   if (!row) throw new Error("要替换的示例条目不存在");
   if (!row.isSample) throw new Error("只能替换示例条目，正式内容不可经此流程删除");
   await model.delete({ where: { id: sampleId } });
-  await (tx.auditLog as { create: (a: { data: Record<string, unknown> }) => Promise<unknown> }).create({
-    data: { userId: actorId, action: `${type}.sample-replaced`, targetType: type, targetId: sampleId },
+  await (
+    tx.auditLog as { create: (a: { data: Record<string, unknown> }) => Promise<unknown> }
+  ).create({
+    data: {
+      userId: actorId,
+      action: `${type}.sample-replaced`,
+      targetType: type,
+      targetId: sampleId,
+    },
   });
 }
 
@@ -83,10 +100,15 @@ function reqStr(fd: FormData, key: string, label: string): string {
 
 export async function publishById(type: Publishable, id: string) {
   const actor = await requireRole("admin");
-  const workbench = type === "course" ? await db.course.findUnique({ where: { id }, select: { ownerId: true } })
-    : type === "job" ? await db.job.findUnique({ where: { id }, select: { ownerId: true } }) : null;
+  const workbench =
+    type === "course"
+      ? await db.course.findUnique({ where: { id }, select: { ownerId: true } })
+      : type === "job"
+        ? await db.job.findUnique({ where: { id }, select: { ownerId: true } })
+        : null;
   if ((type === "course" || type === "job") && workbench?.ownerId) {
-    if (!await reviewWorkbenchContent(type, id, "approved", actor.id)) throw new Error("仅可审核通过符合发布条件的待审内容");
+    if (!(await reviewWorkbenchContent(type, id, "approved", actor.id)))
+      throw new Error("仅可审核通过符合发布条件的待审内容");
     revalidateType(type, id);
     return;
   }
@@ -153,7 +175,14 @@ export async function createAnnouncement(formData: FormData) {
   } else {
     await db.announcement.create({ data });
   }
-  await db.auditLog.create({ data: { userId: actor.id, action: "announcement.create", targetType: "announcement", targetId: title } });
+  await db.auditLog.create({
+    data: {
+      userId: actor.id,
+      action: "announcement.create",
+      targetType: "announcement",
+      targetId: title,
+    },
+  });
   revalidateType("announcement");
 }
 
@@ -172,7 +201,10 @@ export async function createCourse(formData: FormData) {
   assertPublicText("课程简介", summary);
   const sampleId = replaceSampleIdOf(formData);
   const cover = formData.get("cover");
-  const coverUrl = cover instanceof File && cover.size > 0 ? await savePublicImage("covers", actor.id, cover) : null;
+  const coverUrl =
+    cover instanceof File && cover.size > 0
+      ? await savePublicImage("covers", actor.id, cover)
+      : null;
   const data = {
     title,
     summary,
@@ -182,7 +214,9 @@ export async function createCourse(formData: FormData) {
     source: source as never,
     sourceUrl: String(formData.get("sourceUrl") ?? "") || null,
     coverUrl,
-    durationMin: formData.get("durationMin") ? parseInt(String(formData.get("durationMin")), 10) || null : null,
+    durationMin: formData.get("durationMin")
+      ? parseInt(String(formData.get("durationMin")), 10) || null
+      : null,
     isSample: isSampleOf(formData),
   };
   if (sampleId) {
@@ -193,7 +227,9 @@ export async function createCourse(formData: FormData) {
   } else {
     await db.course.create({ data });
   }
-  await db.auditLog.create({ data: { userId: actor.id, action: "course.create", targetType: "course", targetId: title } });
+  await db.auditLog.create({
+    data: { userId: actor.id, action: "course.create", targetType: "course", targetId: title },
+  });
   revalidateType("course");
 }
 
@@ -222,7 +258,9 @@ export async function createCreator(formData: FormData) {
   } else {
     await db.creator.create({ data });
   }
-  await db.auditLog.create({ data: { userId: actor.id, action: "creator.create", targetType: "creator", targetId: name } });
+  await db.auditLog.create({
+    data: { userId: actor.id, action: "creator.create", targetType: "creator", targetId: name },
+  });
   revalidateType("creator");
 }
 
@@ -248,7 +286,14 @@ export async function createInfluencer(formData: FormData) {
     status: "draft" as never,
   };
   await db.influencer.create({ data });
-  await db.auditLog.create({ data: { userId: actor.id, action: "influencer.create", targetType: "influencer", targetId: name } });
+  await db.auditLog.create({
+    data: {
+      userId: actor.id,
+      action: "influencer.create",
+      targetType: "influencer",
+      targetId: name,
+    },
+  });
   revalidateType("influencer");
 }
 
@@ -281,7 +326,9 @@ export async function createJob(formData: FormData) {
   } else {
     await db.job.create({ data });
   }
-  await db.auditLog.create({ data: { userId: actor.id, action: "job.create", targetType: "job", targetId: title } });
+  await db.auditLog.create({
+    data: { userId: actor.id, action: "job.create", targetType: "job", targetId: title },
+  });
   revalidateType("job");
 }
 
@@ -309,7 +356,9 @@ export async function createRecruit(formData: FormData) {
     needLive: need("needLive"),
     needNote: need("needNote"),
     needAmateur: need("needAmateur"),
-    feePerPerson: formData.get("feePerPerson") ? parseInt(String(formData.get("feePerPerson")), 10) || null : null,
+    feePerPerson: formData.get("feePerPerson")
+      ? parseInt(String(formData.get("feePerPerson")), 10) || null
+      : null,
     isSample: isSampleOf(formData),
   };
   if (sampleId) {
@@ -320,7 +369,9 @@ export async function createRecruit(formData: FormData) {
   } else {
     await db.recruit.create({ data });
   }
-  await db.auditLog.create({ data: { userId: actor.id, action: "recruit.create", targetType: "recruit", targetId: title } });
+  await db.auditLog.create({
+    data: { userId: actor.id, action: "recruit.create", targetType: "recruit", targetId: title },
+  });
   revalidateType("recruit");
 }
 
@@ -339,10 +390,19 @@ export async function updateAnnouncement(id: string, formData: FormData) {
       source: optStr(formData, "source"),
       sourceUrl,
       // 表单带 categoryId 才改分类（空值=清除）；没带则保持原值。
-      ...(formData.has("categoryId") ? { categoryId: await announcementCategoryIdOf(formData) } : {}),
+      ...(formData.has("categoryId")
+        ? { categoryId: await announcementCategoryIdOf(formData) }
+        : {}),
     },
   });
-  await db.auditLog.create({ data: { userId: actor.id, action: "announcement.update", targetType: "announcement", targetId: id } });
+  await db.auditLog.create({
+    data: {
+      userId: actor.id,
+      action: "announcement.update",
+      targetType: "announcement",
+      targetId: id,
+    },
+  });
   revalidateType("announcement", id);
 }
 
@@ -358,11 +418,16 @@ export async function updateCourse(id: string, formData: FormData) {
     if (!category || category.scope !== "course") throw new Error("课程分类不存在");
   }
   const difficulty = optStr(formData, "difficulty");
-  if (difficulty !== undefined && !["beginner", "intermediate", "advanced"].includes(difficulty)) throw new Error("非法难度");
+  if (difficulty !== undefined && !["beginner", "intermediate", "advanced"].includes(difficulty))
+    throw new Error("非法难度");
   const source = optStr(formData, "source");
-  if (source !== undefined && !["owned", "external", "licensed"].includes(source)) throw new Error("非法来源类型");
+  if (source !== undefined && !["owned", "external", "licensed"].includes(source))
+    throw new Error("非法来源类型");
   const cover = formData.get("cover");
-  const coverUrl = cover instanceof File && cover.size > 0 ? await savePublicImage("covers", actor.id, cover) : undefined;
+  const coverUrl =
+    cover instanceof File && cover.size > 0
+      ? await savePublicImage("covers", actor.id, cover)
+      : undefined;
   await db.course.update({
     where: { id },
     data: {
@@ -374,10 +439,14 @@ export async function updateCourse(id: string, formData: FormData) {
       coverUrl,
       teacher: optNullStr(formData, "teacher"),
       sourceUrl: optNullStr(formData, "sourceUrl"),
-      durationMin: formData.has("durationMin") ? (parseInt(String(formData.get("durationMin")), 10) || null) : undefined,
+      durationMin: formData.has("durationMin")
+        ? parseInt(String(formData.get("durationMin")), 10) || null
+        : undefined,
     },
   });
-  await db.auditLog.create({ data: { userId: actor.id, action: "course.update", targetType: "course", targetId: id } });
+  await db.auditLog.create({
+    data: { userId: actor.id, action: "course.update", targetType: "course", targetId: id },
+  });
   revalidateType("course", id);
 }
 
@@ -390,7 +459,11 @@ export async function createLesson(courseId: string, formData: FormData) {
   const content = String(formData.get("content") ?? "");
   assertPublicText("课时标题", title);
   assertPublicText("课时内容", content);
-  const last = await db.lesson.findFirst({ where: { courseId }, orderBy: { order: "desc" }, select: { order: true } });
+  const last = await db.lesson.findFirst({
+    where: { courseId },
+    orderBy: { order: "desc" },
+    select: { order: true },
+  });
   await db.lesson.create({
     data: {
       courseId,
@@ -400,7 +473,9 @@ export async function createLesson(courseId: string, formData: FormData) {
       videoUrl: String(formData.get("videoUrl") ?? "").trim() || null,
     },
   });
-  await db.auditLog.create({ data: { userId: actor.id, action: "lesson.create", targetType: "course", targetId: courseId } });
+  await db.auditLog.create({
+    data: { userId: actor.id, action: "lesson.create", targetType: "course", targetId: courseId },
+  });
   revalidateType("course", courseId);
 }
 
@@ -420,7 +495,14 @@ export async function updateLesson(id: string, formData: FormData) {
       videoUrl: String(formData.get("videoUrl") ?? "").trim() || null,
     },
   });
-  await db.auditLog.create({ data: { userId: actor.id, action: "lesson.update", targetType: "course", targetId: lesson.courseId } });
+  await db.auditLog.create({
+    data: {
+      userId: actor.id,
+      action: "lesson.update",
+      targetType: "course",
+      targetId: lesson.courseId,
+    },
+  });
   revalidateType("course", lesson.courseId);
 }
 
@@ -429,7 +511,14 @@ export async function deleteLesson(id: string) {
   const lesson = await db.lesson.findUnique({ where: { id } });
   if (!lesson) return;
   await db.lesson.delete({ where: { id } });
-  await db.auditLog.create({ data: { userId: actor.id, action: "lesson.delete", targetType: "course", targetId: lesson.courseId } });
+  await db.auditLog.create({
+    data: {
+      userId: actor.id,
+      action: "lesson.delete",
+      targetType: "course",
+      targetId: lesson.courseId,
+    },
+  });
   revalidateType("course", lesson.courseId);
 }
 
@@ -438,7 +527,10 @@ export async function moveLesson(id: string, dir: "up" | "down") {
   const lesson = await db.lesson.findUnique({ where: { id } });
   if (!lesson) return;
   const neighbor = await db.lesson.findFirst({
-    where: { courseId: lesson.courseId, order: dir === "up" ? { lt: lesson.order } : { gt: lesson.order } },
+    where: {
+      courseId: lesson.courseId,
+      order: dir === "up" ? { lt: lesson.order } : { gt: lesson.order },
+    },
     orderBy: { order: dir === "up" ? "desc" : "asc" },
   });
   if (!neighbor) return;
@@ -446,7 +538,14 @@ export async function moveLesson(id: string, dir: "up" | "down") {
     db.lesson.update({ where: { id: lesson.id }, data: { order: neighbor.order } }),
     db.lesson.update({ where: { id: neighbor.id }, data: { order: lesson.order } }),
   ]);
-  await db.auditLog.create({ data: { userId: actor.id, action: "lesson.reorder", targetType: "course", targetId: lesson.courseId } });
+  await db.auditLog.create({
+    data: {
+      userId: actor.id,
+      action: "lesson.reorder",
+      targetType: "course",
+      targetId: lesson.courseId,
+    },
+  });
   revalidateType("course", lesson.courseId);
 }
 
@@ -465,7 +564,9 @@ export async function updateCreator(id: string, formData: FormData) {
       featuredUrl: optNullStr(formData, "featuredUrl"),
     },
   });
-  await db.auditLog.create({ data: { userId: actor.id, action: "creator.update", targetType: "creator", targetId: id } });
+  await db.auditLog.create({
+    data: { userId: actor.id, action: "creator.update", targetType: "creator", targetId: id },
+  });
   revalidateType("creator");
 }
 
@@ -484,7 +585,9 @@ export async function updateInfluencer(id: string, formData: FormData) {
       amateur: formData.get("amateur") === "on",
     },
   });
-  await db.auditLog.create({ data: { userId: actor.id, action: "influencer.update", targetType: "influencer", targetId: id } });
+  await db.auditLog.create({
+    data: { userId: actor.id, action: "influencer.update", targetType: "influencer", targetId: id },
+  });
   revalidateType("influencer");
 }
 
@@ -507,7 +610,9 @@ export async function updateJob(id: string, formData: FormData) {
       applyMethod: optStr(formData, "applyMethod"),
     },
   });
-  await db.auditLog.create({ data: { userId: actor.id, action: "job.update", targetType: "job", targetId: id } });
+  await db.auditLog.create({
+    data: { userId: actor.id, action: "job.update", targetType: "job", targetId: id },
+  });
   revalidateType("job");
 }
 
@@ -534,10 +639,14 @@ export async function updateRecruit(id: string, formData: FormData) {
       needLive: need("needLive"),
       needNote: need("needNote"),
       needAmateur: need("needAmateur"),
-      feePerPerson: formData.has("feePerPerson") ? (parseInt(String(formData.get("feePerPerson")), 10) || null) : undefined,
+      feePerPerson: formData.has("feePerPerson")
+        ? parseInt(String(formData.get("feePerPerson")), 10) || null
+        : undefined,
     },
   });
-  await db.auditLog.create({ data: { userId: actor.id, action: "recruit.update", targetType: "recruit", targetId: id } });
+  await db.auditLog.create({
+    data: { userId: actor.id, action: "recruit.update", targetType: "recruit", targetId: id },
+  });
   revalidateType("recruit", id);
 }
 
@@ -546,21 +655,37 @@ export async function deleteContent(type: Publishable, id: string) {
   // 运行时白名单：type 来自客户端，TS 类型在运行时不存在；不在 TYPE_PATHS 内的
   // 一律拒绝，防普通 admin 构造 type="user"/"auditLog" 越权删除（2026-11-17 代码审查 Critical）。
   if (!(type in TYPE_PATHS)) throw new Error("非法类型");
-  const model = (db as unknown as Record<string, { delete: (a: { where: { id: string } }) => Promise<unknown> }>)[type];
+  const model = (
+    db as unknown as Record<string, { delete: (a: { where: { id: string } }) => Promise<unknown> }>
+  )[type];
   await model.delete({ where: { id } });
-  await db.auditLog.create({ data: { userId: actor.id, action: `${type}.delete`, targetType: type, targetId: id } });
+  await db.auditLog.create({
+    data: { userId: actor.id, action: `${type}.delete`, targetType: type, targetId: id },
+  });
   revalidateType(type, id);
 }
 
 // 招募状态流转：got_* 计数（gotCamera/gotLive/gotNote/gotAmateur）不许经此改——任何含 got_* 字段的提交一律拒绝。
-export async function updateRecruitStatus(id: string, status: string, extra?: Record<string, unknown>) {
+export async function updateRecruitStatus(
+  id: string,
+  status: string,
+  extra?: Record<string, unknown>,
+) {
   const actor = await requireRole("admin");
   if (extra && Object.keys(extra).some((k) => k.startsWith("got"))) {
     throw new Error("got_* 计数不许手改，只读");
   }
   if (!["open", "closing_soon", "full"].includes(status)) throw new Error("非法招募状态");
   await db.recruit.update({ where: { id }, data: { status: status as never } });
-  await db.auditLog.create({ data: { userId: actor.id, action: "recruit.status", targetType: "recruit", targetId: id, detail: status } });
+  await db.auditLog.create({
+    data: {
+      userId: actor.id,
+      action: "recruit.status",
+      targetType: "recruit",
+      targetId: id,
+      detail: status,
+    },
+  });
   revalidatePath("/recruits");
   revalidatePath(`/recruits/${id}`);
   revalidatePath("/");
@@ -570,7 +695,13 @@ export async function updateRecruitStatus(id: string, status: string, extra?: Re
 export async function resolveTakedown(targetType: string, targetId: string, note?: string) {
   const actor = await requireRole("admin");
   await db.auditLog.create({
-    data: { userId: actor.id, action: "takedown.resolved", targetType, targetId, detail: note ?? null },
+    data: {
+      userId: actor.id,
+      action: "takedown.resolved",
+      targetType,
+      targetId,
+      detail: note ?? null,
+    },
   });
   revalidatePath("/admin/takedowns");
 }
@@ -587,12 +718,21 @@ async function assertNotLastSuperAdmin(targetId: string) {
 
 export async function setUserRole(userId: string, role: string, confirmSelf = false) {
   const actor = await requireRole("super_admin");
-  if (!["member", "agent_admin", "admin", "super_admin"].includes(role)) throw new Error("非法角色");
+  if (!["member", "agent_admin", "admin", "super_admin"].includes(role))
+    throw new Error("非法角色");
   if (userId === actor.id && !confirmSelf) throw new Error("改自己角色须二次确认");
   // P1-16：降级最后一个 super_admin（包括改自己）须先有接替人
   if (role !== "super_admin") await assertNotLastSuperAdmin(userId);
   await db.user.update({ where: { id: userId }, data: { role: role as never } });
-  await db.auditLog.create({ data: { userId: actor.id, action: "user.setRole", targetType: "user", targetId: userId, detail: role } });
+  await db.auditLog.create({
+    data: {
+      userId: actor.id,
+      action: "user.setRole",
+      targetType: "user",
+      targetId: userId,
+      detail: role,
+    },
+  });
 }
 
 export async function suspendUser(userId: string) {
@@ -603,7 +743,9 @@ export async function suspendUser(userId: string) {
   const target = await db.user.findUnique({ where: { id: userId } });
   if (target?.status === "suspended") throw new Error("该用户已停用");
   await db.user.update({ where: { id: userId }, data: { status: "suspended" } });
-  await db.auditLog.create({ data: { userId: actor.id, action: "user.suspend", targetType: "user", targetId: userId } });
+  await db.auditLog.create({
+    data: { userId: actor.id, action: "user.suspend", targetType: "user", targetId: userId },
+  });
 }
 
 // ---- 首页轮播（2026-11-10）：最多 5 张启用；图片存 public/carousel/ ----
@@ -619,7 +761,14 @@ export async function createCarouselSlide(formData: FormData) {
   const imageUrl = await saveCarouselFile(file);
   try {
     const row = await db.carouselSlide.create({ data: { imageUrl, alt, sort, isActive } });
-    await db.auditLog.create({ data: { userId: actor.id, action: "carousel.create", targetType: "carouselSlide", targetId: row.id } });
+    await db.auditLog.create({
+      data: {
+        userId: actor.id,
+        action: "carousel.create",
+        targetType: "carouselSlide",
+        targetId: row.id,
+      },
+    });
   } catch (e) {
     await deleteCarouselSlideFile(imageUrl);
     throw e;
@@ -640,7 +789,14 @@ export async function updateCarouselSlide(id: string, formData: FormData) {
       isActive,
     },
   });
-  await db.auditLog.create({ data: { userId: actor.id, action: "carousel.update", targetType: "carouselSlide", targetId: id } });
+  await db.auditLog.create({
+    data: {
+      userId: actor.id,
+      action: "carousel.update",
+      targetType: "carouselSlide",
+      targetId: id,
+    },
+  });
   revalidatePath("/");
   revalidatePath("/admin/carousel");
 }
@@ -651,7 +807,14 @@ export async function deleteCarouselSlide(id: string) {
   if (!row) throw new Error("轮播图不存在");
   await db.carouselSlide.delete({ where: { id } });
   await deleteCarouselSlideFile(row.imageUrl);
-  await db.auditLog.create({ data: { userId: actor.id, action: "carousel.delete", targetType: "carouselSlide", targetId: id } });
+  await db.auditLog.create({
+    data: {
+      userId: actor.id,
+      action: "carousel.delete",
+      targetType: "carouselSlide",
+      targetId: id,
+    },
+  });
   revalidatePath("/");
   revalidatePath("/admin/carousel");
 }

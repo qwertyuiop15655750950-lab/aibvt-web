@@ -19,53 +19,100 @@ async function admin(req: Request) {
 }
 
 export async function GET(req: Request) {
-  if (!await admin(req)) return forbidden();
+  if (!(await admin(req))) return forbidden();
   const params = new URL(req.url).searchParams;
   const kind = params.get("kind");
   const id = params.get("id");
   const file = params.get("file");
   if (file) return kind === "identity" && id ? verificationFile({ id }, file) : forbidden();
   const page = { orderBy: { createdAt: "asc" as const }, take: 50 };
-  if (kind === "identity") return privateJson(ok({ items: await verificationRows({ status: "pending" }) }));
+  if (kind === "identity")
+    return privateJson(ok({ items: await verificationRows({ status: "pending" }) }));
   if (kind === "application") {
     const rows = await db.application.findMany({
-      ...page, where: { status: { in: ["pending", "needs_info"] } }, select: {
-        id: true, status: true, accountName: true, accountUrl: true, city: true, track: true, bio: true, contact: true,
-        recruit: { select: { title: true } }, reviewNote: true,
+      ...page,
+      where: { status: { in: ["pending", "needs_info"] } },
+      select: {
+        id: true,
+        status: true,
+        accountName: true,
+        accountUrl: true,
+        city: true,
+        track: true,
+        bio: true,
+        contact: true,
+        recruit: { select: { title: true } },
+        reviewNote: true,
       },
     });
-    return privateJson(ok({ items: rows.map(row => ({
-      ...row, accountName: redactIdCards(row.accountName), city: redactIdCards(row.city),
-      bio: redactIdCards(row.bio), contact: redactIdCards(row.contact), reviewNote: redactIdCards(row.reviewNote),
-    })) }));
+    return privateJson(
+      ok({
+        items: rows.map((row) => ({
+          ...row,
+          accountName: redactIdCards(row.accountName),
+          city: redactIdCards(row.city),
+          bio: redactIdCards(row.bio),
+          contact: redactIdCards(row.contact),
+          reviewNote: redactIdCards(row.reviewNote),
+        })),
+      }),
+    );
   }
-  if (kind === "course") return privateJson(ok({ items: await db.course.findMany({
-    ...page, where: { status: "draft", reviewStatus: "pending" },
-    select: { id: true, title: true, summary: true, lessons: {
-      orderBy: { order: "asc" }, select: { id: true, title: true, videoUrl: true },
-    } },
-  }) }));
-  if (kind === "job") return privateJson(ok({ items: await db.job.findMany({
-    ...page, where: { status: "draft", reviewStatus: "pending" }, select: {
-      id: true, title: true, location: true, requirements: true, applyMethod: true, headcount: true,
-      hourlyPay: true, monthlyPay: true,
-    },
-  }) }));
+  if (kind === "course")
+    return privateJson(
+      ok({
+        items: await db.course.findMany({
+          ...page,
+          where: { status: "draft", reviewStatus: "pending" },
+          select: {
+            id: true,
+            title: true,
+            summary: true,
+            lessons: {
+              orderBy: { order: "asc" },
+              select: { id: true, title: true, videoUrl: true },
+            },
+          },
+        }),
+      }),
+    );
+  if (kind === "job")
+    return privateJson(
+      ok({
+        items: await db.job.findMany({
+          ...page,
+          where: { status: "draft", reviewStatus: "pending" },
+          select: {
+            id: true,
+            title: true,
+            location: true,
+            requirements: true,
+            applyMethod: true,
+            headcount: true,
+            hourlyPay: true,
+            monthlyPay: true,
+          },
+        }),
+      }),
+    );
   return privateJson(fail("审核类别无效"), 400);
 }
 
-const input = z.object({
-  kind: z.enum(["identity", "application", "course", "job"]),
-  id: z.string().min(1).max(100),
-  decision: z.enum(["approved", "rejected", "needs_info"]),
-  note: z.string().trim().max(500).optional(),
-  slot: z.enum(["camera", "live", "note", "amateur"]).optional(),
-}).strict();
+const input = z
+  .object({
+    kind: z.enum(["identity", "application", "course", "job"]),
+    id: z.string().min(1).max(100),
+    decision: z.enum(["approved", "rejected", "needs_info"]),
+    note: z.string().trim().max(500).optional(),
+    slot: z.enum(["camera", "live", "note", "amateur"]).optional(),
+  })
+  .strict();
 
 export async function PATCH(req: Request) {
   const actor = await admin(req);
   if (!actor) return forbidden();
-  if (req.headers.get("content-type")?.split(";")[0] !== "application/json") return privateJson(fail("请求格式错误"), 400);
+  if (req.headers.get("content-type")?.split(";")[0] !== "application/json")
+    return privateJson(fail("请求格式错误"), 400);
   const parsed = input.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return privateJson(fail("审核参数错误"), 400);
   const { kind, id, decision, note, slot } = parsed.data;
@@ -81,14 +128,20 @@ export async function PATCH(req: Request) {
       revalidatePath("/recruits");
       if (result.recruitId) revalidatePath(`/recruits/${result.recruitId}`);
       revalidatePath("/");
-      return privateJson(ok({ status: result.status, note: redactIdCards(typeof result.reviewNote === "string" ? result.reviewNote : null) }));
+      return privateJson(
+        ok({
+          status: result.status,
+          note: redactIdCards(typeof result.reviewNote === "string" ? result.reviewNote : null),
+        }),
+      );
     } catch (error) {
-      const message = error instanceof Error && !error.message.includes("Prisma") ? error.message : "审核失败";
+      const message =
+        error instanceof Error && !error.message.includes("Prisma") ? error.message : "审核失败";
       return privateJson(fail(message), 400);
     }
   } else {
     if (decision === "needs_info") return privateJson(fail("课程与岗位仅可通过或驳回"), 400);
-    if (!await reviewWorkbenchContent(kind, id, decision, actor.id, note)) {
+    if (!(await reviewWorkbenchContent(kind, id, decision, actor.id, note))) {
       return privateJson(fail("审核未生效：请确认状态、主体认证与课程视频"), 409);
     }
     revalidatePath(kind === "job" ? "/jobs" : "/courses");

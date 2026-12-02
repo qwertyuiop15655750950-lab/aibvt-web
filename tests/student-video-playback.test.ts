@@ -6,7 +6,9 @@ import { GET, POST } from "../src/app/api/v1/courses/[id]/playback/[lessonId]/ro
 
 const mock = vi.hoisted(() => ({ activeUser: vi.fn(), findLesson: vi.fn(), findVideo: vi.fn() }));
 vi.mock("../src/lib/api-user", () => ({ activeApiUser: mock.activeUser }));
-vi.mock("../src/lib/db", () => ({ db: { lesson: { findFirst: mock.findLesson }, auditLog: { findFirst: mock.findVideo } } }));
+vi.mock("../src/lib/db", () => ({
+  db: { lesson: { findFirst: mock.findLesson }, auditLog: { findFirst: mock.findVideo } },
+}));
 
 const videoId = "12345678-1234-1234-1234-123456789abc";
 const storageKey = `videos/${videoId}.mp4`;
@@ -14,7 +16,8 @@ const origin = "https://example.invalid";
 const route = "/api/v1/courses/course/playback/lesson";
 const context = { params: Promise.resolve({ id: "course", lessonId: "lesson" }) };
 const issue = () => POST(new Request(origin + route, { method: "POST" }), context);
-const read = (url: string, range?: string) => GET(new Request(origin + url, { headers: range ? { Range: range } : {} }), context);
+const read = (url: string, range?: string) =>
+  GET(new Request(origin + url, { headers: range ? { Range: range } : {} }), context);
 let dir: string;
 let status: string;
 
@@ -30,7 +33,8 @@ beforeEach(async () => {
   mock.findLesson.mockImplementation(async ({ where }) =>
     where.course.status === status && where.id === "lesson" && where.courseId === "course"
       ? { videoUrl: `/api/v1/admin/videos/${videoId}` }
-      : null);
+      : null,
+  );
   mock.findVideo.mockResolvedValue({ detail: JSON.stringify({ storage: "local", storageKey }) });
 });
 
@@ -61,13 +65,16 @@ test("published lessons stream bytes with 200, 206 and 416", async () => {
   expect((await read(url, "bytes=10-")).status).toBe(416);
 });
 
-test.each(["draft", "archived"])("%s denies new and previously authorized playback", async (state) => {
-  const url = await authorize();
-  status = state;
-  expect((await issue()).status).toBe(403);
-  expect((await read(url)).status).toBe(403);
-  expect(mock.findVideo).not.toHaveBeenCalled();
-});
+test.each(["draft", "archived"])(
+  "%s denies new and previously authorized playback",
+  async (state) => {
+    const url = await authorize();
+    status = state;
+    expect((await issue()).status).toBe(403);
+    expect((await read(url)).status).toBe(403);
+    expect(mock.findVideo).not.toHaveBeenCalled();
+  },
+);
 
 test("missing, tampered and expired credentials are rejected before reading storage", async () => {
   mock.activeUser.mockResolvedValueOnce(null);

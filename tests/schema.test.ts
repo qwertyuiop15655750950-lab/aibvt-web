@@ -8,7 +8,19 @@ const schema = () => readFileSync(path.join(root, "prisma/schema.prisma"), "utf-
 describe("Task 2 Prisma schema", () => {
   test("contains all 11 models", () => {
     const s = schema();
-    for (const m of ["User", "Announcement", "Category", "Course", "Lesson", "Creator", "Influencer", "Application", "Job", "Recruit", "AuditLog"]) {
+    for (const m of [
+      "User",
+      "Announcement",
+      "Category",
+      "Course",
+      "Lesson",
+      "Creator",
+      "Influencer",
+      "Application",
+      "Job",
+      "Recruit",
+      "AuditLog",
+    ]) {
       expect(s).toContain(`model ${m} {`);
     }
   });
@@ -28,7 +40,16 @@ describe("Task 2 Prisma schema", () => {
   });
   test("Recruit has 8 count fields", () => {
     const s = schema();
-    for (const f of ["needCamera", "gotCamera", "needLive", "gotLive", "needNote", "gotNote", "needAmateur", "gotAmateur"]) {
+    for (const f of [
+      "needCamera",
+      "gotCamera",
+      "needLive",
+      "gotLive",
+      "needNote",
+      "gotNote",
+      "needAmateur",
+      "gotAmateur",
+    ]) {
       expect(s).toContain(f);
     }
   });
@@ -39,7 +60,9 @@ describe("Task 2 Prisma schema", () => {
     const sql = readdirSync(migDir, { recursive: true }) as string[];
     const migrationFiles = sql.filter((f) => f.endsWith("migration.sql"));
     expect(migrationFiles.length).toBeGreaterThan(0);
-    const combined = migrationFiles.map((f) => readFileSync(path.join(migDir, f), "utf-8")).join("\n");
+    const combined = migrationFiles
+      .map((f) => readFileSync(path.join(migDir, f), "utf-8"))
+      .join("\n");
     expect(combined).toContain("searchVector");
     expect(combined).toContain("to_tsvector");
     expect(combined).toMatch(/GIN|gin/i);

@@ -13,7 +13,11 @@ export async function POST(req: Request) {
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");
   const field = form?.get("field");
-  if (!(file instanceof File) || typeof field !== "string" || !(VERIFICATION_FILE_FIELDS as readonly string[]).includes(field)) {
+  if (
+    !(file instanceof File) ||
+    typeof field !== "string" ||
+    !(VERIFICATION_FILE_FIELDS as readonly string[]).includes(field)
+  ) {
     return jsonResponse(fail("证件文件或类型无效", ApiErrorCode.BAD_REQUEST), 400);
   }
   try {

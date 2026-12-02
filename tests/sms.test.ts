@@ -15,7 +15,9 @@ describe("短信验证码防刷与校验", () => {
   const ipPhones: string[] = [];
 
   afterAll(async () => {
-    await db.smsCode.deleteMany({ where: { OR: [{ phone: { in: [P1, P2, phone(889), ...ipPhones] } }, { ip: IP }] } });
+    await db.smsCode.deleteMany({
+      where: { OR: [{ phone: { in: [P1, P2, phone(889), ...ipPhones] } }, { ip: IP }] },
+    });
     await db.$disconnect();
   });
 
@@ -52,9 +54,16 @@ describe("短信验证码防刷与校验", () => {
     try {
       await expect(sendSmsCode(phone(888), null)).rejects.toThrow("短信服务未配置");
       expect(await db.smsCode.count({ where: { phone: phone(888) } })).toBe(0);
-      const res = await POST(new Request("http://localhost/api/v1/auth/sms/send", { method: "POST", body: JSON.stringify({ phone: phone(888) }) }));
+      const res = await POST(
+        new Request("http://localhost/api/v1/auth/sms/send", {
+          method: "POST",
+          body: JSON.stringify({ phone: phone(888) }),
+        }),
+      );
       expect(res.status).toBe(500);
-    } finally { vi.unstubAllEnvs(); }
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   test("生产环境使用签名请求阿里云且不返回验证码", async () => {
@@ -67,9 +76,20 @@ describe("短信验证码防刷与校验", () => {
       const params = new URLSearchParams(String(init.body));
       const sig = params.get("Signature");
       params.delete("Signature");
-      const enc = (s: string) => encodeURIComponent(s).replace(/[!'()*]/g, c => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
-      const query = [...params.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([k, v]) => `${enc(k)}=${enc(v)}`).join("&");
-      expect(sig).toBe(createHmac("sha1", "test-secret&").update(`POST&%2F&${enc(query)}`).digest("base64"));
+      const enc = (s: string) =>
+        encodeURIComponent(s).replace(
+          /[!'()*]/g,
+          (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`,
+        );
+      const query = [...params.entries()]
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .map(([k, v]) => `${enc(k)}=${enc(v)}`)
+        .join("&");
+      expect(sig).toBe(
+        createHmac("sha1", "test-secret&")
+          .update(`POST&%2F&${enc(query)}`)
+          .digest("base64"),
+      );
       expect(params.get("Action")).toBe("SendSms");
       return Response.json({ Code: "OK" });
     });
@@ -78,7 +98,10 @@ describe("短信验证码防刷与校验", () => {
       const result = await sendSmsCode(phone(889), null);
       expect(result).not.toHaveProperty("code");
       expect(fetchMock).toHaveBeenCalledOnce();
-    } finally { vi.unstubAllEnvs(); vi.unstubAllGlobals(); }
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
   });
 
   test("同一 IP 1 小时内限 10 次", async () => {

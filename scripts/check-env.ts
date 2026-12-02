@@ -41,7 +41,9 @@ if (problems.length) {
   console.error("❌ 生产环境配置自检未通过，以下变量缺失或为空：\n");
   for (const p of problems) console.error(`  - ${p}`);
   if (ossConfigured === 0) {
-    console.error("\n  ⚠️ OSS 完全未配置：证件图/视频将回退本地磁盘，仅限开发环境；生产请配置 OSS。");
+    console.error(
+      "\n  ⚠️ OSS 完全未配置：证件图/视频将回退本地磁盘，仅限开发环境；生产请配置 OSS。",
+    );
   }
   console.error("\n请参照 .env.example 补全后再部署。");
   process.exit(1);

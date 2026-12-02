@@ -9,13 +9,22 @@ afterEach(() => vi.unstubAllGlobals());
 
 test("四端模板没有示例人物、固定进度或模拟审核，并绑定真实 API", () => {
   const pages = ["teacher", "teacher-publish", "enterprise", "agent", "admin-lite"];
-  const code = Object.fromEntries(pages.map((name) => [name, ["js", "wxml"].map((ext) =>
-    readFileSync(`miniprogram/pages/${name}/${name}.${ext}`, "utf8"),
-  ).join("\n")]));
-  expect(Object.values(code).join("\n")).not.toMatch(/周晚晴|杭州植萃生物|西溪文创|陈老师|护肤品测评|口播节奏示范|91330106|68%|wx\.showModal|订单分润|佣金抽成|课程定价/);
+  const code = Object.fromEntries(
+    pages.map((name) => [
+      name,
+      ["js", "wxml"]
+        .map((ext) => readFileSync(`miniprogram/pages/${name}/${name}.${ext}`, "utf8"))
+        .join("\n"),
+    ]),
+  );
+  expect(Object.values(code).join("\n")).not.toMatch(
+    /周晚晴|杭州植萃生物|西溪文创|陈老师|护肤品测评|口播节奏示范|91330106|68%|wx\.showModal|订单分润|佣金抽成|课程定价/,
+  );
   expect(code.teacher).toContain("课程作业（无收入）");
   expect(code.teacher).toContain("商单任务（有收入）");
-  expect(code["teacher-publish"]).toMatch(/teacher\/videos[\s\S]*action: 'attach'[\s\S]*action: 'submit'/);
+  expect(code["teacher-publish"]).toMatch(
+    /teacher\/videos[\s\S]*action: 'attach'[\s\S]*action: 'submit'/,
+  );
   expect(code.enterprise).toContain("/pages/merchant/recruit");
   expect(code.enterprise).toContain("merchant/jobs");
   expect(code.agent).toContain("agent/verifications");
@@ -28,21 +37,39 @@ test("老师小程序读取本地视频分段，失败不报成功，重试使�
   const chunk = 1024 ** 2;
   const offsets: number[] = [];
   const readings: number[] = [];
-  let received = 0, failOnce = true;
+  let received = 0,
+    failOnce = true;
   let instance: any;
   const store = new Map();
-  vi.stubGlobal("Page", (page: any) => { instance = { ...page, data: { ...page.data }, setData(v: object) { Object.assign(this.data, v) } }; });
+  vi.stubGlobal("Page", (page: any) => {
+    instance = {
+      ...page,
+      data: { ...page.data },
+      setData(v: object) {
+        Object.assign(this.data, v);
+      },
+    };
+  });
   vi.stubGlobal("wx", {
     getStorageSync: (key: string) => store.get(key),
     setStorageSync: (key: string, value: unknown) => store.set(key, value),
     removeStorageSync: (key: string) => store.delete(key),
-    chooseMedia: (o: any) => o.success({ tempFiles: [{ size: chunk + 10, tempFilePath: "fixture.mp4" }] }),
+    chooseMedia: (o: any) =>
+      o.success({ tempFiles: [{ size: chunk + 10, tempFilePath: "fixture.mp4" }] }),
     getFileSystemManager: () => ({
-      readFile: (o: any) => { readings.push(o.position); o.success({ data: new ArrayBuffer(o.length) }); },
+      readFile: (o: any) => {
+        readings.push(o.position);
+        o.success({ data: new ArrayBuffer(o.length) });
+      },
     }),
     request: (o: any) => {
       const respond = (data: object) => o.success({ statusCode: 200, data: { code: 0, data } });
-      if (o.url.endsWith("teacher/courses")) return respond({ course: null, categories: [], videos: received === chunk + 10 ? [{ id: "v" }] : [] });
+      if (o.url.endsWith("teacher/courses"))
+        return respond({
+          course: null,
+          categories: [],
+          videos: received === chunk + 10 ? [{ id: "v" }] : [],
+        });
       if (o.method === "GET") return respond({ id: "v", offset: received });
       if (o.method === "POST") {
         expect(o.data.title).toBe("标题 / 你好 + % 📹");
@@ -52,7 +79,10 @@ test("老师小程序读取本地视频分段，失败不报成功，重试使�
       if (o.header["x-video-complete"]) return respond({ id: "v", offset, complete: true });
       offsets.push(offset);
       received += o.data.byteLength;
-      if (failOnce) { failOnce = false; return o.fail(); }
+      if (failOnce) {
+        failOnce = false;
+        return o.fail();
+      }
       respond({ id: "v", offset: received });
     },
   });

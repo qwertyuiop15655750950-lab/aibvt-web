@@ -18,7 +18,13 @@ describe("Task 9 SEO kit & security headers", () => {
   });
   test("security headers in next.config.ts", () => {
     const src = read("next.config.ts");
-    for (const h of ["Strict-Transport-Security", "X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy", "Content-Security-Policy"]) {
+    for (const h of [
+      "Strict-Transport-Security",
+      "X-Content-Type-Options",
+      "X-Frame-Options",
+      "Referrer-Policy",
+      "Content-Security-Policy",
+    ]) {
       expect(src).toContain(h);
     }
   });
@@ -41,6 +47,6 @@ describe("Task 9 SEO kit & security headers", () => {
     }
   });
   test("jsonLd Organization type", () => {
-    expect(jsonLd("Organization", {} )["@type"]).toBe("Organization");
+    expect(jsonLd("Organization", {})["@type"]).toBe("Organization");
   });
 });

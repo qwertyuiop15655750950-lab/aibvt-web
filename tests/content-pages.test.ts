@@ -19,7 +19,7 @@ describe("Task 6 announcements & courses", () => {
   });
   test("external course detail button links to original platform in new tab", () => {
     const src = read("src/app/courses/[id]/page.tsx");
-    expect(src).toContain("target=\"_blank\"");
+    expect(src).toContain('target="_blank"');
     expect(src).toContain("sourceUrl");
   });
   test("lists paginate 20 per page", () => {

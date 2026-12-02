@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 
-const read = (name: string) => readFileSync(join(process.cwd(), "miniprogram/pages/recruits", name), "utf8");
+const read = (name: string) =>
+  readFileSync(join(process.cwd(), "miniprogram/pages/recruits", name), "utf8");
 
 describe("小程序招募岗位交互", () => {
   test("页签和四类筛选均绑定事件，列表由接口数据渲染", () => {

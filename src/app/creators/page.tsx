@@ -8,10 +8,18 @@ import { getHotNotesRanked, HOT_NOTES_PAGE_SIZE, type HotNoteRankedRow } from "@
 export const revalidate = 3600;
 
 export async function generateMetadata() {
-  return pageMeta({ title: "爆文笔记", description: "红薯商书院爆文笔记排行榜：达人库达人的火爆笔记，按点赞+评论+转发+收藏排名。", path: "/creators" });
+  return pageMeta({
+    title: "爆文笔记",
+    description: "红薯商书院爆文笔记排行榜：达人库达人的火爆笔记，按点赞+评论+转发+收藏排名。",
+    path: "/creators",
+  });
 }
 
-export default async function HotNotesPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+export default async function HotNotesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
   const sp = await searchParams;
   const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
   let items: HotNoteRankedRow[] = [];
@@ -20,7 +28,9 @@ export default async function HotNotesPage({ searchParams }: { searchParams: Pro
     const r = await getHotNotesRanked({ page, pageSize: HOT_NOTES_PAGE_SIZE });
     items = publicContent(r.items);
     total = r.total;
-  } catch { items = []; }
+  } catch {
+    items = [];
+  }
   const totalPages = Math.max(1, Math.ceil(total / HOT_NOTES_PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const pageHref = (p: number) => (p > 1 ? `/creators?page=${p}` : "/creators");
@@ -35,18 +45,38 @@ export default async function HotNotesPage({ searchParams }: { searchParams: Pro
         ]}
         sticker={{ src: "/stickers/creators.png" }}
       />
-      <p style={{ marginTop: 18, fontSize: 14 }}><Link href="/apply/takedown" style={{ color: "var(--red)", fontWeight: 600 }}>下架申请入口 →</Link></p>
-      <p className="count-line">共 <strong>{total}</strong> 条爆文笔记，按热度排名（点赞 + 评论 + 转发 + 收藏）</p>
+      <p style={{ marginTop: 18, fontSize: 14 }}>
+        <Link href="/apply/takedown" style={{ color: "var(--red)", fontWeight: 600 }}>
+          下架申请入口 →
+        </Link>
+      </p>
+      <p className="count-line">
+        共 <strong>{total}</strong> 条爆文笔记，按热度排名（点赞 + 评论 + 转发 + 收藏）
+      </p>
       <div style={{ marginTop: 14 }}>
         {items.map((n) =>
           n.rank <= 3 ? (
             <div key={n.id} className="lesson hot-top">
-              <span className="thumb"><span style={{ fontSize: 20, fontWeight: 800, color: "var(--red)" }}>No.{n.rank}</span></span>
+              <span className="thumb">
+                <span style={{ fontSize: 20, fontWeight: 800, color: "var(--red)" }}>
+                  No.{n.rank}
+                </span>
+              </span>
               <span>
                 <h2>{n.title}</h2>
-                <p>{n.creatorName} <span className={`plat${n.platform === "xiaohongshu" ? " xhs" : ""}`}>{PLATFORM_LABEL[n.platform] ?? n.platform}</span> · {TRACK_LABEL[n.track] ?? n.track}</p>
+                <p>
+                  {n.creatorName}{" "}
+                  <span className={`plat${n.platform === "xiaohongshu" ? " xhs" : ""}`}>
+                    {PLATFORM_LABEL[n.platform] ?? n.platform}
+                  </span>{" "}
+                  · {TRACK_LABEL[n.track] ?? n.track}
+                </p>
                 {n.creatorBio && <p>{n.creatorBio}</p>}
-                <p>点赞 {n.likes.toLocaleString()} · 评论 {n.comments.toLocaleString()} · 转发 {n.shares.toLocaleString()} · 收藏 {n.favorites.toLocaleString()} · 热度 {n.score.toLocaleString()}</p>
+                <p>
+                  点赞 {n.likes.toLocaleString()} · 评论 {n.comments.toLocaleString()} · 转发{" "}
+                  {n.shares.toLocaleString()} · 收藏 {n.favorites.toLocaleString()} · 热度{" "}
+                  {n.score.toLocaleString()}
+                </p>
               </span>
             </div>
           ) : (

@@ -12,8 +12,8 @@ describe("Task 1: seed categories and fill content", () => {
     const src = read("prisma/seed.ts");
     expect(src).toContain("新闻公告");
     expect(src).toContain("最新政策");
-    expect(src).toContain('sample-cat-ann-1');
-    expect(src).toContain('sample-cat-ann-2');
+    expect(src).toContain("sample-cat-ann-1");
+    expect(src).toContain("sample-cat-ann-2");
     expect(src).not.toContain("平台政策");
     expect(src).not.toContain("sample-cat-ann-0");
   });

@@ -35,7 +35,9 @@ function stripMedia(src: string): string {
 }
 const desktopCss = stripMedia(css);
 function baseRule(selector: string): string {
-  const m = desktopCss.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\{([^}]*)\\}`));
+  const m = desktopCss.match(
+    new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\{([^}]*)\\}`),
+  );
   return m ? m[1] : "";
 }
 function mediaBlocks(): string[] {
@@ -64,7 +66,9 @@ function mediaBlocks(): string[] {
 function mobileRule(selector: string): string {
   const last = selector.split(" ").pop()!;
   for (const b of mediaBlocks()) {
-    const m = b.match(new RegExp(`[^{}]*${last.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\{([^}]*)\\}`));
+    const m = b.match(
+      new RegExp(`[^{}]*${last.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\{([^}]*)\\}`),
+    );
     if (m) return m[1];
   }
   return "";
@@ -83,7 +87,7 @@ describe("PageHero 贴纸：组件", () => {
   test("PageHero 接受 sticker 参数，渲染 page-hero-sticker 图片（装饰图，aria-hidden）", () => {
     expect(heroTsx).toContain("sticker");
     expect(heroTsx).toContain("page-hero-sticker");
-    expect(heroTsx).toContain('aria-hidden');
+    expect(heroTsx).toContain("aria-hidden");
     expect(heroTsx).toContain("has-sticker");
   });
 });

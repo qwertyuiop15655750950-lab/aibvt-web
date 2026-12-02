@@ -14,7 +14,11 @@ const png = (n: string) => new File([PNG], n, { type: "image/png" });
 const ID = `33010220${TAG.replace(/[^0-9]/g, "").slice(-8)}`.padEnd(18, "0").slice(0, 18);
 const ID2 = `33010221${TAG.replace(/[^0-9]/g, "").slice(-8)}`.padEnd(18, "0").slice(0, 18);
 
-const merchantFiles = () => ({ license: png("l.png"), idFront: png("f.png"), idBack: png("b.png") });
+const merchantFiles = () => ({
+  license: png("l.png"),
+  idFront: png("f.png"),
+  idBack: png("b.png"),
+});
 const merchantFields = (idCardNo: string, name: string) => ({
   realName: `${TAG}${name}`,
   phone: "13800000000",
@@ -31,10 +35,26 @@ describe("实名加密写入与防重", () => {
 
   beforeAll(async () => {
     process.env.UPLOAD_DIR = TMP;
-    u1 = (await db.user.create({ data: { email: `${TAG}-1@test.local`, passwordHash: "!", role: "member" } })).id;
-    u2 = (await db.user.create({ data: { email: `${TAG}-2@test.local`, passwordHash: "!", role: "member" } })).id;
-    u3 = (await db.user.create({ data: { email: `${TAG}-3@test.local`, passwordHash: "!", role: "member" } })).id;
-    admin = (await db.user.create({ data: { email: `${TAG}-admin@test.local`, passwordHash: "!", role: "admin" } })).id;
+    u1 = (
+      await db.user.create({
+        data: { email: `${TAG}-1@test.local`, passwordHash: "!", role: "member" },
+      })
+    ).id;
+    u2 = (
+      await db.user.create({
+        data: { email: `${TAG}-2@test.local`, passwordHash: "!", role: "member" },
+      })
+    ).id;
+    u3 = (
+      await db.user.create({
+        data: { email: `${TAG}-3@test.local`, passwordHash: "!", role: "member" },
+      })
+    ).id;
+    admin = (
+      await db.user.create({
+        data: { email: `${TAG}-admin@test.local`, passwordHash: "!", role: "admin" },
+      })
+    ).id;
   });
 
   afterAll(async () => {
@@ -62,12 +82,22 @@ describe("实名加密写入与防重", () => {
 
   test("被拒后同号可重新绑定到新账号", async () => {
     // u3 先用 ID2 提交并拒绝，之后另一个用户可复用 ID2
-    const first = await submitVerification(u3, "merchant", merchantFields(ID2, "丙"), merchantFiles());
+    const first = await submitVerification(
+      u3,
+      "merchant",
+      merchantFields(ID2, "丙"),
+      merchantFiles(),
+    );
     expect(first.ok).toBe(true);
     const vid = (await db.verification.findUnique({ where: { userId: u3 } }))!.id;
     expect((await reviewVerification(vid, "rejected", "资料不全", admin)).ok).toBe(true);
     // u2 用已被拒的 ID2 提交应通过
-    const rebind = await submitVerification(u2, "merchant", merchantFields(ID2, "丁"), merchantFiles());
+    const rebind = await submitVerification(
+      u2,
+      "merchant",
+      merchantFields(ID2, "丁"),
+      merchantFiles(),
+    );
     expect(rebind.ok).toBe(true);
   });
 });

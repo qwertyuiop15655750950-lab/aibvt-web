@@ -30,7 +30,12 @@ export interface InfluencerView {
 
 export function publicInfluencerText(row: InfluencerRow) {
   const count = redactIdCards(row.followerText)?.trim();
-  const fansCount = row.fansCount != null && Number.isSafeInteger(row.fansCount) && row.fansCount >= 0 ? row.fansCount : (count && /^(?:\d[\d,.]*\s*[万千wWkK亿]?\+?)$/.test(count) ? parseFanCount(count) : null);
+  const fansCount =
+    row.fansCount != null && Number.isSafeInteger(row.fansCount) && row.fansCount >= 0
+      ? row.fansCount
+      : count && /^(?:\d[\d,.]*\s*[万千wWkK亿]?\+?)$/.test(count)
+        ? parseFanCount(count)
+        : null;
   return {
     fansCount,
     tier: fansCount === null ? null : tierOf(fansCount).id,

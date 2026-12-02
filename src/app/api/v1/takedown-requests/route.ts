@@ -25,7 +25,10 @@ export async function POST(req: Request) {
   }
   const input = schema.safeParse(await req.json().catch(() => null));
   if (!input.success) {
-    return jsonResponse(fail("请填写有效的链接、申请理由与联系邮箱", ApiErrorCode.BAD_REQUEST), 400);
+    return jsonResponse(
+      fail("请填写有效的链接、申请理由与联系邮箱", ApiErrorCode.BAD_REQUEST),
+      400,
+    );
   }
   try {
     const res = await requestTakedown({

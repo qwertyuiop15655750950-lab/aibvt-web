@@ -2,7 +2,10 @@ import { afterEach, expect, test, vi } from "vitest";
 import { issuePlayback, uploadedVideoId, validPlayback } from "../src/lib/course-playback";
 import { videoRange } from "../src/lib/video-range";
 
-afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); });
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+});
 
 test("playback is bound to course, lesson and asset, and expires", () => {
   vi.stubEnv("NEXTAUTH_SECRET", "unit-test-only");

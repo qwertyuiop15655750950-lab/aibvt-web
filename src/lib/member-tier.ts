@@ -13,9 +13,36 @@ export interface AgentTierDef {
 
 // 权益逐级继承：黄V ⊃ 蓝V，红V ⊃ 黄V。
 export const AGENT_TIERS: readonly AgentTierDef[] = [
-  { id: "blue", name: "蓝V", depositCents: 100000, annualFeeCents: 20000, benefits: ["发布招募公告（充值扣款）"] },
-  { id: "yellow", name: "黄V", depositCents: 300000, annualFeeCents: 60000, benefits: ["发布招募公告（充值扣款）", "达人库浏览（脱敏、无联系方式）", "定向邀约"] },
-  { id: "red", name: "红V", depositCents: 500000, annualFeeCents: 100000, benefits: ["发布招募公告（充值扣款）", "达人库浏览（脱敏、无联系方式）", "定向邀约", "招聘全功能", "人气达人专区与高级筛选", "活动联合发起", "数据报表", "专属对接"] },
+  {
+    id: "blue",
+    name: "蓝V",
+    depositCents: 100000,
+    annualFeeCents: 20000,
+    benefits: ["发布招募公告（充值扣款）"],
+  },
+  {
+    id: "yellow",
+    name: "黄V",
+    depositCents: 300000,
+    annualFeeCents: 60000,
+    benefits: ["发布招募公告（充值扣款）", "达人库浏览（脱敏、无联系方式）", "定向邀约"],
+  },
+  {
+    id: "red",
+    name: "红V",
+    depositCents: 500000,
+    annualFeeCents: 100000,
+    benefits: [
+      "发布招募公告（充值扣款）",
+      "达人库浏览（脱敏、无联系方式）",
+      "定向邀约",
+      "招聘全功能",
+      "人气达人专区与高级筛选",
+      "活动联合发起",
+      "数据报表",
+      "专属对接",
+    ],
+  },
 ];
 
 export function agentTier(id: AgentTierId): AgentTierDef {

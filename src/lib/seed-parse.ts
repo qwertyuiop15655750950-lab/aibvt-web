@@ -11,7 +11,8 @@ export interface SeedRow {
   isDirectLink: boolean;
 }
 
-const DIRECT_RE = /(?:douyin\.com\/(?:video|shipin)\/\d+|xiaohongshu\.com\/(?:explore|discovery\/item)\/[0-9a-zA-Z]+)/;
+const DIRECT_RE =
+  /(?:douyin\.com\/(?:video|shipin)\/\d+|xiaohongshu\.com\/(?:explore|discovery\/item)\/[0-9a-zA-Z]+)/;
 
 export function isDirectWorkLink(url: string | null | undefined): boolean {
   if (!url) return false;
@@ -28,7 +29,10 @@ export function parseInfluencerMarkdown(text: string, track: Track): SeedRow[] {
   for (const line of text.split("\n")) {
     const trimmed = line.trim();
     if (!trimmed.startsWith("|")) continue;
-    const cells = trimmed.split("|").map((c) => c.trim()).filter((c, i, a) => !(i === 0 || i === a.length - 1));
+    const cells = trimmed
+      .split("|")
+      .map((c) => c.trim())
+      .filter((c, i, a) => !(i === 0 || i === a.length - 1));
     if (cells.length < 7) continue;
     if (!/^\d+$/.test(cells[0])) continue;
     if (cells[1].includes("---")) continue;

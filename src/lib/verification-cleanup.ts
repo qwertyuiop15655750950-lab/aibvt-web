@@ -29,7 +29,13 @@ export async function cleanupExpiredVerifications(now: Date = new Date()): Promi
       for (const file of files) await unlinkVerificationFile(file);
       const { count } = await db.verification.updateMany({
         where: { id: v.id, revision: v.revision, idCardNo: v.idCardNo },
-        data: { idCardNo: maskedNo, idFrontFile: null, idBackFile: null, studentCardFile: null, licenseFile: null },
+        data: {
+          idCardNo: maskedNo,
+          idFrontFile: null,
+          idBackFile: null,
+          studentCardFile: null,
+          licenseFile: null,
+        },
       });
       masked += count;
     } catch {

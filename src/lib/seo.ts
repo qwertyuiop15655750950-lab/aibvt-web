@@ -10,7 +10,8 @@ export interface PageMetaInput {
 
 export function pageMeta({ title, description, path, keywords }: PageMetaInput) {
   const url = `${SITE_URL}${path}`;
-  const fullTitle = path === "/" ? `${SITE_NAME} | 小红书本地生活学习平台` : `${title} | ${SITE_NAME}`;
+  const fullTitle =
+    path === "/" ? `${SITE_NAME} | 小红书本地生活学习平台` : `${title} | ${SITE_NAME}`;
   return {
     title: fullTitle,
     description,
@@ -35,8 +36,6 @@ export function jsonLdString(type: string, data: Record<string, unknown>): strin
 
 export function jsonLd(type: string, data: Record<string, unknown>) {
   const base: Record<string, unknown> =
-    type === "Organization"
-      ? { name: SITE_NAME, url: SITE_URL, sameAs: [] as string[] }
-      : {};
+    type === "Organization" ? { name: SITE_NAME, url: SITE_URL, sameAs: [] as string[] } : {};
   return { "@context": "https://schema.org", "@type": type, ...base, ...data };
 }

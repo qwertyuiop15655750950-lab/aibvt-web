@@ -16,8 +16,7 @@ import {
 import { getHomeSections } from "../src/lib/home";
 
 const root = path.resolve(__dirname, "..");
-const read = (p: string) =>
-  existsSync(path.join(root, p)) ? (awaitImportFs(p)) : "";
+const read = (p: string) => (existsSync(path.join(root, p)) ? awaitImportFs(p) : "");
 // 同步读文件（vitest 环境下 readFileSync 可用）
 import { readFileSync } from "node:fs";
 function awaitImportFs(p: string): string {
@@ -48,7 +47,9 @@ describe("Task 1: model + migration + seed images", () => {
   test("seed images: exactly the 2 campus photos, no slide-1", () => {
     expect(existsSync(path.join(root, "public/carousel/slide-2-campus-1.png"))).toBe(true);
     expect(existsSync(path.join(root, "public/carousel/slide-3-campus-2.jpeg"))).toBe(true);
-    expect(existsSync(path.join(root, "public/carousel/slide-1-aiduocheng-xiaohongshu.png"))).toBe(false);
+    expect(existsSync(path.join(root, "public/carousel/slide-1-aiduocheng-xiaohongshu.png"))).toBe(
+      false,
+    );
     expect(CAROUSEL_SEED_SLIDES).toHaveLength(2);
     expect(CAROUSEL_SEED_SLIDES.map((s) => s.imageUrl)).toEqual([
       "/carousel/slide-2-campus-1.png",
@@ -65,9 +66,15 @@ describe("Task 2: carousel lib", () => {
   });
   test("validateCarouselFile accepts jpg/png/webp, rejects others and oversize", () => {
     expect(validateCarouselFile(pngFile())).toBe("png");
-    expect(validateCarouselFile(new File([new Uint8Array(10)], "a.jpg", { type: "image/jpeg" }))).toBe("jpg");
-    expect(validateCarouselFile(new File([new Uint8Array(10)], "a.webp", { type: "image/webp" }))).toBe("webp");
-    expect(() => validateCarouselFile(new File([new Uint8Array(10)], "a.gif", { type: "image/gif" }))).toThrow(/只接受图片文件/);
+    expect(
+      validateCarouselFile(new File([new Uint8Array(10)], "a.jpg", { type: "image/jpeg" })),
+    ).toBe("jpg");
+    expect(
+      validateCarouselFile(new File([new Uint8Array(10)], "a.webp", { type: "image/webp" })),
+    ).toBe("webp");
+    expect(() =>
+      validateCarouselFile(new File([new Uint8Array(10)], "a.gif", { type: "image/gif" })),
+    ).toThrow(/只接受图片文件/);
     expect(() => validateCarouselFile(pngFile(5 * 1024 * 1024 + 1))).toThrow(/文件过大/);
   });
   test("assertCanActivate throws at 5 active, passes at 4", async () => {
@@ -98,7 +105,10 @@ describe("Task 2: carousel lib", () => {
       carouselSlide: {
         findMany: async (args: Record<string, unknown>) => {
           gotArgs = args;
-          return [{ id: "b", sort: 2 }, { id: "a", sort: 1 }];
+          return [
+            { id: "b", sort: 2 },
+            { id: "a", sort: 1 },
+          ];
         },
       },
     };
@@ -153,7 +163,9 @@ describe("Task 3: homepage wiring", () => {
     };
     const s = await getHomeSections(base as never);
     expect(s.carouselSlides).toHaveLength(1);
-    expect((s.carouselSlides as { imageUrl: string }[])[0].imageUrl).toBe("/carousel/slide-2-campus-1.png");
+    expect((s.carouselSlides as { imageUrl: string }[])[0].imageUrl).toBe(
+      "/carousel/slide-2-campus-1.png",
+    );
   });
   test("getHomeSections returns [] carouselSlides when db lacks the model", async () => {
     const base = {
@@ -197,7 +209,9 @@ describe("Task 4: admin management", () => {
   });
   test("admin nav links to /admin/carousel", () => {
     expect(read("src/app/admin/layout.tsx")).toContain("StitchShell");
-    expect(JSON.parse(read("src/design/stitch-admin/sidebar.json"))).toContain('href="/admin/carousel"');
+    expect(JSON.parse(read("src/design/stitch-admin/sidebar.json"))).toContain(
+      'href="/admin/carousel"',
+    );
   });
   test("admin actions enforce role, audit log, revalidate, 5-limit", () => {
     const src = read("src/actions/admin.ts");

@@ -31,7 +31,9 @@ describe("注册页：会员类型改选择卡片", () => {
     expect(m![1]).toContain("border:1px solid var(--line)");
     expect(m![1]).toContain("border-radius:14px");
     expect(css).toContain(".type-card:hover");
-    expect(css.slice(css.indexOf(".type-card:hover"), css.indexOf(".type-card:hover") + 80)).toContain("border-color:var(--red)");
+    expect(
+      css.slice(css.indexOf(".type-card:hover"), css.indexOf(".type-card:hover") + 80),
+    ).toContain("border-color:var(--red)");
   });
 });
 

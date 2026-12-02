@@ -14,14 +14,26 @@ describe("爆款榜助学金（总纲 6.4）", () => {
 
   test("资格：原创 + 发布满 30 天", () => {
     const now = new Date("2026-12-01T00:00:00Z");
-    const ok = scholarshipEligible({ isOriginal: true, publishedAt: new Date("2026-11-01T00:00:00Z"), now });
+    const ok = scholarshipEligible({
+      isOriginal: true,
+      publishedAt: new Date("2026-11-01T00:00:00Z"),
+      now,
+    });
     expect(ok.eligible).toBe(true);
 
-    const nonOriginal = scholarshipEligible({ isOriginal: false, publishedAt: new Date("2026-11-01T00:00:00Z"), now });
+    const nonOriginal = scholarshipEligible({
+      isOriginal: false,
+      publishedAt: new Date("2026-11-01T00:00:00Z"),
+      now,
+    });
     expect(nonOriginal.eligible).toBe(false);
     expect(nonOriginal.reasons).toContain("非原创笔记不参与助学金");
 
-    const tooSoon = scholarshipEligible({ isOriginal: true, publishedAt: new Date("2026-11-20T00:00:00Z"), now });
+    const tooSoon = scholarshipEligible({
+      isOriginal: true,
+      publishedAt: new Date("2026-11-20T00:00:00Z"),
+      now,
+    });
     expect(tooSoon.eligible).toBe(false);
     expect(tooSoon.reasons).toContain("发布未满 30 天");
   });

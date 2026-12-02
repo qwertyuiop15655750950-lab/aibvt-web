@@ -23,7 +23,17 @@ async function main() {
   for (const n of buildHotNoteSeeds(all)) {
     await prisma.hotNote.upsert({
       where: { id: n.id },
-      update: { title: n.title, creatorName: n.creatorName, creatorBio: n.creatorBio, platform: n.platform, track: n.track, likes: n.likes, comments: n.comments, shares: n.shares, favorites: n.favorites },
+      update: {
+        title: n.title,
+        creatorName: n.creatorName,
+        creatorBio: n.creatorBio,
+        platform: n.platform,
+        track: n.track,
+        likes: n.likes,
+        comments: n.comments,
+        shares: n.shares,
+        favorites: n.favorites,
+      },
       create: { ...n, status: "published", isSample: false },
     });
   }

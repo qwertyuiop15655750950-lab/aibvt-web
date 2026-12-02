@@ -58,17 +58,33 @@ export default function SiteNav() {
           {NAV.map((n) => {
             const active = isActive(n.href);
             return (
-              <Link key={n.href} href={n.href} className={active ? "active" : undefined} aria-current={active ? "page" : undefined}>
+              <Link
+                key={n.href}
+                href={n.href}
+                className={active ? "active" : undefined}
+                aria-current={active ? "page" : undefined}
+              >
                 {n.label}
               </Link>
             );
           })}
           {showMerchantRecruits && (
-            <Link href="/merchant/recruits" className={merchantActive ? "active" : undefined} aria-current={merchantActive ? "page" : undefined}>
+            <Link
+              href="/merchant/recruits"
+              className={merchantActive ? "active" : undefined}
+              aria-current={merchantActive ? "page" : undefined}
+            >
               我的招募
             </Link>
           )}
-          {showAgentReview && <Link href="/agent-review" aria-current={isActive("/agent-review") ? "page" : undefined}>代理商审核</Link>}
+          {showAgentReview && (
+            <Link
+              href="/agent-review"
+              aria-current={isActive("/agent-review") ? "page" : undefined}
+            >
+              代理商审核
+            </Link>
+          )}
           {/* 手机端 CTA：只在手机导航第二行第四格显示“成为达人”，顶栏六字按钮只给电脑端 */}
           <Link href="/apply" className="nav-cta-m">
             成为达人
@@ -77,8 +93,16 @@ export default function SiteNav() {
         <Link href="/apply" className="nav-cta">
           申请成为达人
         </Link>
-        <Link href="/my-contracts" className="whitespace-nowrap text-sm text-neutral-500 hover:text-[#ff2442]">我的协议</Link>
-        <Link href="/auth/signin" className="nav-login whitespace-nowrap text-sm text-neutral-500 hover:text-[#ff2442]">
+        <Link
+          href="/my-contracts"
+          className="whitespace-nowrap text-sm text-neutral-500 hover:text-[#ff2442]"
+        >
+          我的协议
+        </Link>
+        <Link
+          href="/auth/signin"
+          className="nav-login whitespace-nowrap text-sm text-neutral-500 hover:text-[#ff2442]"
+        >
           登录
         </Link>
       </div>

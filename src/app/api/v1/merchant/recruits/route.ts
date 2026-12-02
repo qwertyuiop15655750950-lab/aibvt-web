@@ -9,21 +9,35 @@ import { privateJson, forbidden, verifiedMember } from "@/lib/workbench-access";
 
 export const dynamic = "force-dynamic";
 const count = z.number().int().min(0).max(2147483647);
-const input = z.object({
-  title: z.string().trim().min(1).max(120), city: z.string().trim().min(1).max(80),
-  place: z.string().trim().min(1).max(160), eventAt: z.iso.datetime({ offset: true }),
-  content: z.string().trim().max(3000).optional(),
-  needCamera: count.optional(), needLive: count.optional(), needNote: count.optional(), needAmateur: count.optional(),
-  gotCamera: count.optional(), gotLive: count.optional(), gotNote: count.optional(), gotAmateur: count.optional(),
-  feePerPerson: count.nullable().optional(), status: z.enum(["open", "closing_soon", "full"]).optional(),
-}).strict();
+const input = z
+  .object({
+    title: z.string().trim().min(1).max(120),
+    city: z.string().trim().min(1).max(80),
+    place: z.string().trim().min(1).max(160),
+    eventAt: z.iso.datetime({ offset: true }),
+    content: z.string().trim().max(3000).optional(),
+    needCamera: count.optional(),
+    needLive: count.optional(),
+    needNote: count.optional(),
+    needAmateur: count.optional(),
+    gotCamera: count.optional(),
+    gotLive: count.optional(),
+    gotNote: count.optional(),
+    gotAmateur: count.optional(),
+    feePerPerson: count.nullable().optional(),
+    status: z.enum(["open", "closing_soon", "full"]).optional(),
+  })
+  .strict();
 
 export async function GET(req: Request) {
   const user = await activeApiUser(req);
-  if (!user || !await verifiedMember(user, "merchant")) return forbidden();
-  const items = await db.recruit.findMany({ where: { ownerId: user.id, isSample: false },
-    orderBy: { createdAt: "desc" }, take: 50,
-    select: { id: true, title: true, city: true, status: true, feePerPerson: true } });
+  if (!user || !(await verifiedMember(user, "merchant"))) return forbidden();
+  const items = await db.recruit.findMany({
+    where: { ownerId: user.id, isSample: false },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    select: { id: true, title: true, city: true, status: true, feePerPerson: true },
+  });
   return privateJson(ok({ items }));
 }
 
@@ -34,7 +48,7 @@ export async function POST(req: Request) {
   }
   if (!user) return privateJson(fail("未登录", ApiErrorCode.UNAUTHORIZED), 401);
   const agent = user.role === "agent_admin" && user.memberType === "agent";
-  if (!await verifiedMember(user, agent ? "agent" : "merchant")) return forbidden();
+  if (!(await verifiedMember(user, agent ? "agent" : "merchant"))) return forbidden();
   const body = input.safeParse(await req.json().catch(() => null));
   if (!body.success) return privateJson(fail("请检查招募表单"), 400);
   const r = await createMerchantRecruit(user.id, body.data, agent ? "agent" : "merchant");

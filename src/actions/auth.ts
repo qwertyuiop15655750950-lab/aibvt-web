@@ -1,7 +1,11 @@
 "use server";
 import { db } from "@/lib/db";
 import { hashPassword, normalizeEmail, validateSignup } from "@/lib/auth-helpers";
-import { submitVerification, type VerificationFields, type VerificationFiles } from "./verification";
+import {
+  submitVerification,
+  type VerificationFields,
+  type VerificationFiles,
+} from "./verification";
 
 export async function signup(input: {
   email: string;
@@ -27,7 +31,14 @@ export async function signup(input: {
   }
   const passwordHash = await hashPassword(input.password);
   const user = await db.user.create({
-    data: { email, passwordHash, phone: phone || null, nickname: input.nickname ?? null, role: "member", memberType: "student" },
+    data: {
+      email,
+      passwordHash,
+      phone: phone || null,
+      nickname: input.nickname ?? null,
+      role: "member",
+      memberType: "student",
+    },
   });
   // 实名核实资料不合规时删掉刚建的账号，邮箱可重试（核实行尚未创建，无外键阻挡）。
   try {
@@ -40,7 +51,9 @@ export async function signup(input: {
       // 回滚删除失败：用户行残留、无核实记录，且无后台删除入口，邮箱无法重注册。
       // 服务端记一条日志（只含内部 userId，无敏感信息），并返回可区分错误，
       // 让用户联系管理员处理，而不是拿着通用错误无限重试。
-      console.error("[signup] rollback delete failed, orphan user left without verification", { userId: user.id });
+      console.error("[signup] rollback delete failed, orphan user left without verification", {
+        userId: user.id,
+      });
       return { ok: false, error: "注册失败，请联系管理员处理" };
     }
     return { ok: false, error: e instanceof Error ? e.message : "提交失败" };

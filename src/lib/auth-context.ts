@@ -41,8 +41,11 @@ export function verifyJwt(token: string, secret: string): JwtPayload | null {
   const got = Buffer.from(sig, "base64url");
   if (got.length !== expect.length || !timingSafeEqual(got, expect)) return null;
   try {
-    const payload = JSON.parse(b64urlDecode(body).toString("utf8")) as JwtPayload & { exp?: number };
-    if (typeof payload.exp === "number" && Math.floor(Date.now() / 1000) >= payload.exp) return null;
+    const payload = JSON.parse(b64urlDecode(body).toString("utf8")) as JwtPayload & {
+      exp?: number;
+    };
+    if (typeof payload.exp === "number" && Math.floor(Date.now() / 1000) >= payload.exp)
+      return null;
     return payload;
   } catch {
     return null;

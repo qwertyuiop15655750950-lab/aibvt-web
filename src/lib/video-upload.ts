@@ -8,16 +8,18 @@ export const MAX_VIDEO_BYTES = 2 * 1024 ** 3;
 export async function removeVideo(storageKey: string, storage?: string) {
   if (!/^videos\/[0-9a-f-]{36}\.(mp4|webm)$/.test(storageKey)) throw Error("非法视频路径");
   if (storage === "oss") {
-    if (!await deleteObject("private", storageKey)) throw Error("视频清理失败");
+    if (!(await deleteObject("private", storageKey))) throw Error("视频清理失败");
   } else await unlink(path.join(getUploadDir(), storageKey));
 }
 export function videoExtension(header: Buffer): string | null {
   if (header.length >= 12 && header.toString("ascii", 4, 8) === "ftyp") return "mp4";
-  if (header.length >= 4 && header.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]))) return "webm";
+  if (header.length >= 4 && header.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3])))
+    return "webm";
   return null;
 }
 export async function saveVideo(body: ReadableStream<Uint8Array>, size: number) {
-  if (!Number.isSafeInteger(size) || size <= 0 || size > MAX_VIDEO_BYTES) throw Error("视频大小必须在2GB以内");
+  if (!Number.isSafeInteger(size) || size <= 0 || size > MAX_VIDEO_BYTES)
+    throw Error("视频大小必须在2GB以内");
   const dir = path.join(getUploadDir(), "videos");
   await mkdir(dir, { recursive: true, mode: 0o700 });
   const disk = await statfs(dir);
@@ -26,14 +28,17 @@ export async function saveVideo(body: ReadableStream<Uint8Array>, size: number) 
   const temporary = path.join(dir, id + ".part");
   const handle = await open(temporary, "wx", 0o600);
   const reader = body.getReader();
-  let received = 0, header = Buffer.alloc(0), finalPath = "";
+  let received = 0,
+    header = Buffer.alloc(0),
+    finalPath = "";
   try {
     while (true) {
       const chunk = await reader.read();
       if (chunk.done) break;
       received += chunk.value.byteLength;
       if (received > size) throw Error("上传大小不匹配");
-      if (header.length < 16) header = Buffer.concat([header, Buffer.from(chunk.value.subarray(0, 16 - header.length))]);
+      if (header.length < 16)
+        header = Buffer.concat([header, Buffer.from(chunk.value.subarray(0, 16 - header.length))]);
       let offset = 0;
       while (offset < chunk.value.length) {
         const result = await handle.write(chunk.value, offset, chunk.value.length - offset);
@@ -59,5 +64,8 @@ export async function saveVideo(body: ReadableStream<Uint8Array>, size: number) 
     await handle.close().catch(() => {});
     await unlink(temporary).catch(() => {});
     throw error;
-  } finally { await reader.cancel().catch(() => {}); reader.releaseLock(); }
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
 }

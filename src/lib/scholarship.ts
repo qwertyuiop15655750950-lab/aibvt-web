@@ -25,7 +25,11 @@ export interface ScholarshipEligibility {
 }
 
 /** 资格校验：原创 + 发布满 30 天；now 可注入便于测试（确定性，时间由外部传入）。 */
-export function scholarshipEligible(input: { isOriginal: boolean; publishedAt: Date; now?: Date }): ScholarshipEligibility {
+export function scholarshipEligible(input: {
+  isOriginal: boolean;
+  publishedAt: Date;
+  now?: Date;
+}): ScholarshipEligibility {
   const reasons: string[] = [];
   if (!input.isOriginal) reasons.push("非原创笔记不参与助学金");
   const now = input.now ?? new Date();

@@ -27,5 +27,9 @@ export const TAG_LABEL: Record<string, string> = {
 
 export function formatDate(d: Date | string | null | undefined): string {
   if (!d) return "";
-  return new Date(d).toLocaleDateString("zh-CN", { year: "numeric", month: "2-digit", day: "2-digit" });
+  return new Date(d).toLocaleDateString("zh-CN", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
 }

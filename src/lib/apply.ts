@@ -22,7 +22,11 @@ export function validApplicationContact(value: string) {
 }
 
 export function validApplicationUrl(value: string) {
-  try { return new URL(value).protocol === "https:" && /^https:\/\//i.test(value); } catch { return false; }
+  try {
+    return new URL(value).protocol === "https:" && /^https:\/\//i.test(value);
+  } catch {
+    return false;
+  }
 }
 
 export function validateApplication(data: ApplicationInput): { ok: boolean; errors: string[] } {

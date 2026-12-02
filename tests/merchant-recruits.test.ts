@@ -22,7 +22,11 @@ let suspendedM = "";
 
 async function mkUser(
   suffix: string,
-  opts: { memberType?: "merchant" | "creator"; status?: "active" | "suspended"; verify?: "approved" | "pending" | null } = {},
+  opts: {
+    memberType?: "merchant" | "creator";
+    status?: "active" | "suspended";
+    verify?: "approved" | "pending" | null;
+  } = {},
 ) {
   const u = await db.user.create({
     data: {
@@ -101,7 +105,11 @@ function recruitData(overrides: Record<string, unknown> = {}) {
 async function cleanup() {
   await db.recruit.deleteMany({ where: { title: { contains: TAG } } }).catch(() => undefined);
   await db.verification
-    .deleteMany({ where: { userId: { in: [approvedA, approvedB, pendingM, noVerifM, approvedCreator, suspendedM] } } })
+    .deleteMany({
+      where: {
+        userId: { in: [approvedA, approvedB, pendingM, noVerifM, approvedCreator, suspendedM] },
+      },
+    })
     .catch(() => undefined);
   await db.user.deleteMany({ where: { email: { contains: TAG } } }).catch(() => undefined);
 }
@@ -113,7 +121,11 @@ describe("createMerchantRecruit / updateMerchantRecruit", () => {
     pendingM = await mkUser("p", { memberType: "merchant", verify: "pending" });
     noVerifM = await mkUser("n", { memberType: "merchant", verify: null });
     approvedCreator = await mkUser("c", { memberType: "creator", verify: "approved" });
-    suspendedM = await mkUser("s", { memberType: "merchant", status: "suspended", verify: "approved" });
+    suspendedM = await mkUser("s", {
+      memberType: "merchant",
+      status: "suspended",
+      verify: "approved",
+    });
   }, 60000);
 
   afterAll(async () => {
@@ -137,7 +149,9 @@ describe("createMerchantRecruit / updateMerchantRecruit", () => {
   test("已核实达人（creator）创建应失败", async () => {
     const r = await createMerchantRecruit(approvedCreator, recruitData());
     expect(r.ok).toBe(false);
-    await expect(db.recruit.findMany({ where: { ownerId: approvedCreator } })).resolves.toHaveLength(0);
+    await expect(
+      db.recruit.findMany({ where: { ownerId: approvedCreator } }),
+    ).resolves.toHaveLength(0);
   });
 
   test("停用的已核实商家创建应失败", async () => {
@@ -150,11 +164,16 @@ describe("createMerchantRecruit / updateMerchantRecruit", () => {
     const r = await createMerchantRecruit(approvedA, recruitData({ needCamera: 2, gotCamera: 3 }));
     expect(r.ok).toBe(false);
     expect(r.error).toMatch(/已招|超过|need/i);
-    await expect(db.recruit.findMany({ where: { ownerId: approvedA, title: `${TAG}-招募` } })).resolves.toHaveLength(0);
+    await expect(
+      db.recruit.findMany({ where: { ownerId: approvedA, title: `${TAG}-招募` } }),
+    ).resolves.toHaveLength(0);
   });
 
   test("need 为 0 时 got 不受限（规则：为 0 的 need 除外）", async () => {
-    const r = await createMerchantRecruit(approvedA, recruitData({ title: `${TAG}-零需招募`, needCamera: 0, gotCamera: 1 }));
+    const r = await createMerchantRecruit(
+      approvedA,
+      recruitData({ title: `${TAG}-零需招募`, needCamera: 0, gotCamera: 1 }),
+    );
     expect(r.ok).toBe(true);
     const row = r.id ? await db.recruit.findUnique({ where: { id: r.id } }) : null;
     expect(row?.needCamera).toBe(0);
@@ -177,7 +196,10 @@ describe("createMerchantRecruit / updateMerchantRecruit", () => {
   });
 
   test("本人改 got* 成功，前台读到的数字随之更新", async () => {
-    const created = await createMerchantRecruit(approvedA, recruitData({ title: `${TAG}-改数招募` }));
+    const created = await createMerchantRecruit(
+      approvedA,
+      recruitData({ title: `${TAG}-改数招募` }),
+    );
     expect(created.ok).toBe(true);
     const r = await updateMerchantRecruit(approvedA, created.id!, { gotCamera: 1, gotNote: 2 });
     expect(r.ok).toBe(true);
@@ -234,7 +256,16 @@ describe("Task 5 pages (source checks)", () => {
     const src = read("src/app/merchant/recruits/page.tsx");
     expect(src).toContain("createMerchantRecruit");
     expect(src).toContain("updateMerchantRecruit");
-    for (const f of ["needCamera", "needLive", "needNote", "needAmateur", "gotCamera", "gotLive", "gotNote", "gotAmateur"]) {
+    for (const f of [
+      "needCamera",
+      "needLive",
+      "needNote",
+      "needAmateur",
+      "gotCamera",
+      "gotLive",
+      "gotNote",
+      "gotAmateur",
+    ]) {
       expect(src).toContain(f);
     }
     expect(src).toContain("feePerPerson");

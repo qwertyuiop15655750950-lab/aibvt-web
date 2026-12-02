@@ -1,14 +1,26 @@
 import { expect, test, vi } from "vitest";
 
 const read = vi.hoisted(() => vi.fn());
-vi.mock("../src/lib/db", () => ({ db: {
-  ...Object.fromEntries(["course", "announcement", "influencer", "recruit", "job"].map(key => [key, {
-    findMany: read, count: vi.fn().mockResolvedValue(0),
-  }])),
-  category: { findMany: vi.fn().mockResolvedValue([]) },
-} }));
-vi.mock("../src/lib/home", () => ({ getHomeSections: vi.fn().mockRejectedValue(new Error("database unavailable")) }));
-vi.mock("../src/lib/hot-notes", () => ({ getHotNotesRanked: vi.fn().mockRejectedValue(new Error("database unavailable")) }));
+vi.mock("../src/lib/db", () => ({
+  db: {
+    ...Object.fromEntries(
+      ["course", "announcement", "influencer", "recruit", "job"].map((key) => [
+        key,
+        {
+          findMany: read,
+          count: vi.fn().mockResolvedValue(0),
+        },
+      ]),
+    ),
+    category: { findMany: vi.fn().mockResolvedValue([]) },
+  },
+}));
+vi.mock("../src/lib/home", () => ({
+  getHomeSections: vi.fn().mockRejectedValue(new Error("database unavailable")),
+}));
+vi.mock("../src/lib/hot-notes", () => ({
+  getHotNotesRanked: vi.fn().mockRejectedValue(new Error("database unavailable")),
+}));
 import { GET as home } from "../src/app/api/v1/home/route";
 import { GET as courses } from "../src/app/api/v1/courses/route";
 import { GET as announcements } from "../src/app/api/v1/announcements/route";
@@ -21,7 +33,11 @@ test("数据库故障不伪装成成功空数据", async () => {
   const req = new Request("http://localhost/api/v1/test");
   const handlers = [courses, announcements, influencers, recruits, jobs];
   read.mockRejectedValue(new Error("database unavailable"));
-  for (const response of [await home(), await hotNotes(req), ...await Promise.all(handlers.map(GET => GET(req)))]) {
+  for (const response of [
+    await home(),
+    await hotNotes(req),
+    ...(await Promise.all(handlers.map((GET) => GET(req)))),
+  ]) {
     expect(response.status).toBe(503);
     expect(await response.json()).toMatchObject({ code: 50000, data: null });
     expect(response.headers.get("cache-control")).toContain("no-store");
@@ -42,7 +58,9 @@ test.each([
     if (!Number.isInteger(skip) || !Number.isInteger(take)) throw Error("分页参数不是整数");
     return [];
   });
-  const response = await announcements(new Request("http://localhost/api/v1/announcements?" + query));
+  const response = await announcements(
+    new Request("http://localhost/api/v1/announcements?" + query),
+  );
   expect(response.status).toBe(200);
   expect(await response.json()).toMatchObject({ data: { page, pageSize } });
   expect(read).toHaveBeenCalledWith(expect.objectContaining({ skip, take: pageSize }));

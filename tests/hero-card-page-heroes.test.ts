@@ -35,7 +35,9 @@ function stripMedia(src: string): string {
 }
 const desktopCss = stripMedia(css);
 function baseRule(selector: string): string {
-  const m = desktopCss.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\{([^}]*)\\}`));
+  const m = desktopCss.match(
+    new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\{([^}]*)\\}`),
+  );
   return m ? m[1] : "";
 }
 function mobileBlocks(): string[] {

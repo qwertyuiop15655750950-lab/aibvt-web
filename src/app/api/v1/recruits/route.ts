@@ -9,5 +9,7 @@ export async function GET(req: Request) {
     page: Number(sp.get("page") ?? 1),
     pageSize: Number(sp.get("pageSize") ?? 20),
   }).catch(() => null);
-  return r ? publicJson(ok(r)) : jsonResponse(fail("招募信息加载失败，请重试", ApiErrorCode.INTERNAL), 503);
+  return r
+    ? publicJson(ok(r))
+    : jsonResponse(fail("招募信息加载失败，请重试", ApiErrorCode.INTERNAL), 503);
 }

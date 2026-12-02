@@ -28,11 +28,13 @@ export interface SubsidyInput {
 
 /** 单人头补贴金额：等级证书取基准，合格证取核定值（区间 [300,1000]），再叠加紧缺/就业调整。 */
 export function subsidyPerPerson(input: SubsidyInput): number {
-  if (!Number.isSafeInteger(input.headcount) || input.headcount <= 0) throw new Error("人头数必须为正整数");
+  if (!Number.isSafeInteger(input.headcount) || input.headcount <= 0)
+    throw new Error("人头数必须为正整数");
   let base: number;
   if (input.level === "pass") {
     base = input.passCertCents ?? PASS_CERT_MIN;
-    if (base < PASS_CERT_MIN || base > PASS_CERT_MAX) throw new Error("培训合格证书核定值超出 300–1000 元区间");
+    if (base < PASS_CERT_MIN || base > PASS_CERT_MAX)
+      throw new Error("培训合格证书核定值超出 300–1000 元区间");
   } else {
     base = LEVEL_CERT_BASE[input.level];
   }

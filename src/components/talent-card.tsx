@@ -10,7 +10,13 @@ function srcLabel(url: string): string {
   return "来源页 ↗";
 }
 
-export default function TalentCard({ t, headingLevel = 3 }: { t: InfluencerView; headingLevel?: 2 | 3 }) {
+export default function TalentCard({
+  t,
+  headingLevel = 3,
+}: {
+  t: InfluencerView;
+  headingLevel?: 2 | 3;
+}) {
   // 标题层级随页面结构定：首页在 h2 板块下用 h3，达人库页 h1 之下用 h2（2026-11-17 审查建议）。
   const Heading = headingLevel === 2 ? "h2" : "h3";
   // 平台与赛道在库里是英文枚举（xiaohongshu/douyin、meiye/meizhuang/lvyou/shenghuo），
@@ -38,10 +44,22 @@ export default function TalentCard({ t, headingLevel = 3 }: { t: InfluencerView;
           )}
         </span>
         <span className="tag-dots">
-          <span className={`tag-dot live ${hasTag("live") ? "on" : "off"}`} title="直播达人">直</span>
-          <span className={`tag-dot camera ${hasTag("camera") ? "on" : "off"}`} title="出镜达人">镜</span>
-          <span className={`tag-dot note ${hasTag("note") ? "on" : "off"}`} title="笔记达人">笔</span>
-          <span className="sr-only">达人标签：{(["live", "camera", "note"] as const).filter((t) => hasTag(t)).map((t) => TAG_LABEL[t]).join("、") || "无"}</span>
+          <span className={`tag-dot live ${hasTag("live") ? "on" : "off"}`} title="直播达人">
+            直
+          </span>
+          <span className={`tag-dot camera ${hasTag("camera") ? "on" : "off"}`} title="出镜达人">
+            镜
+          </span>
+          <span className={`tag-dot note ${hasTag("note") ? "on" : "off"}`} title="笔记达人">
+            笔
+          </span>
+          <span className="sr-only">
+            达人标签：
+            {(["live", "camera", "note"] as const)
+              .filter((t) => hasTag(t))
+              .map((t) => TAG_LABEL[t])
+              .join("、") || "无"}
+          </span>
         </span>
       </span>
       <span>

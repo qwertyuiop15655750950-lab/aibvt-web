@@ -6,7 +6,10 @@ export type CreatorTagValue = (typeof CREATOR_TAGS)[number];
 /** 只留合法标签、去重、按 note/camera/live 固定顺序返回。 */
 export function parseCreatorTags(values: readonly unknown[]): CreatorTagValue[] {
   const seen = new Set(
-    values.filter((v): v is CreatorTagValue => typeof v === "string" && (CREATOR_TAGS as readonly string[]).includes(v)),
+    values.filter(
+      (v): v is CreatorTagValue =>
+        typeof v === "string" && (CREATOR_TAGS as readonly string[]).includes(v),
+    ),
   );
   return CREATOR_TAGS.filter((t) => seen.has(t));
 }

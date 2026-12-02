@@ -11,7 +11,7 @@ async function lockPhoneAccount(tx: Prisma.TransactionClient, phone: string) {
 }
 
 export function smsAccount(phone: string) {
-  return db.$transaction(async tx => {
+  return db.$transaction(async (tx) => {
     await lockPhoneAccount(tx, phone);
     return tx.user.upsert({
       where: { phone },
@@ -25,20 +25,30 @@ export function sessionUser({ id, nickname, phone, avatarUrl, role }: User) {
   return { id, nickname: redactIdCards(nickname), phone, avatarUrl, role };
 }
 
-export async function mergeWechatAccount(args: { openid: string; unionid: string | null; phone: string }): Promise<User> {
+export async function mergeWechatAccount(args: {
+  openid: string;
+  unionid: string | null;
+  phone: string;
+}): Promise<User> {
   return db.$transaction(async (tx) => {
     await lockPhoneAccount(tx, args.phone);
     const byPhone = await tx.user.findUnique({ where: { phone: args.phone } });
     if (byPhone) {
-      if ((byPhone.wechatOpenId && byPhone.wechatOpenId !== args.openid) ||
-          (args.unionid && byPhone.wechatUnionId && byPhone.wechatUnionId !== args.unionid)) {
+      if (
+        (byPhone.wechatOpenId && byPhone.wechatOpenId !== args.openid) ||
+        (args.unionid && byPhone.wechatUnionId && byPhone.wechatUnionId !== args.unionid)
+      ) {
         throw new WechatAccountConflict("该手机号已绑定其他微信账号");
       }
       if (byPhone.status !== "active") return byPhone;
       // 绑定凭据不写昵称/头像；已编辑的资料始终以数据库为准。
       return tx.user.update({
         where: { id: byPhone.id },
-        data: { wechatOpenId: args.openid, wechatUnionId: args.unionid ?? byPhone.wechatUnionId, memberType: byPhone.memberType ?? "student" },
+        data: {
+          wechatOpenId: args.openid,
+          wechatUnionId: args.unionid ?? byPhone.wechatUnionId,
+          memberType: byPhone.memberType ?? "student",
+        },
       });
     }
     const byOpenId = await tx.user.findUnique({ where: { wechatOpenId: args.openid } });
@@ -52,7 +62,11 @@ export async function mergeWechatAccount(args: { openid: string; unionid: string
       if (byOpenId.status !== "active") return byOpenId;
       return tx.user.update({
         where: { id: byOpenId.id },
-        data: { phone: args.phone, wechatUnionId: args.unionid ?? byOpenId.wechatUnionId, memberType: byOpenId.memberType ?? "student" },
+        data: {
+          phone: args.phone,
+          wechatUnionId: args.unionid ?? byOpenId.wechatUnionId,
+          memberType: byOpenId.memberType ?? "student",
+        },
       });
     }
     return tx.user.create({

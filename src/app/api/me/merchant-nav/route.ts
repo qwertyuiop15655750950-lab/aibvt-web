@@ -14,14 +14,22 @@ export async function GET() {
     const session = await auth();
     const userId = (session?.user as { id?: string } | undefined)?.id;
     if (!userId) return NextResponse.json({ showMerchantRecruits: false, showAgentReview: false });
-    const user = await db.user.findUnique({ where: { id: userId }, include: { verification: true } });
+    const user = await db.user.findUnique({
+      where: { id: userId },
+      include: { verification: true },
+    });
     const show =
       !!user &&
       user.status === "active" &&
       user.memberType === "merchant" &&
-      user.verification?.memberType === "merchant" && user.verification.status === "approved";
-    const showAgentReview = user?.status === "active" && user.role === "agent_admin" && user.memberType === "agent" &&
-      user.verification?.memberType === "agent" && user.verification.status === "approved";
+      user.verification?.memberType === "merchant" &&
+      user.verification.status === "approved";
+    const showAgentReview =
+      user?.status === "active" &&
+      user.role === "agent_admin" &&
+      user.memberType === "agent" &&
+      user.verification?.memberType === "agent" &&
+      user.verification.status === "approved";
     return NextResponse.json({ showMerchantRecruits: show, showAgentReview });
   } catch {
     return NextResponse.json({ showMerchantRecruits: false, showAgentReview: false });

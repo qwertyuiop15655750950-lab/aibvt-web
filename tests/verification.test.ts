@@ -22,18 +22,32 @@ let merchantId = "";
 let creatorId = "";
 
 async function cleanup() {
-  await db.verification.deleteMany({ where: { userId: { in: [merchantId, creatorId] } } }).catch(() => undefined);
+  await db.verification
+    .deleteMany({ where: { userId: { in: [merchantId, creatorId] } } })
+    .catch(() => undefined);
   await db.recruit.deleteMany({ where: { title: { contains: TAG } } }).catch(() => undefined);
   await db.user.deleteMany({ where: { email: { contains: TAG } } }).catch(() => undefined);
 }
 
 beforeAll(async () => {
   const merchant = await db.user.create({
-    data: { email: `${TAG}-merchant@test.local`, passwordHash: "!", nickname: "核实测试商家", role: "member", memberType: "merchant" },
+    data: {
+      email: `${TAG}-merchant@test.local`,
+      passwordHash: "!",
+      nickname: "核实测试商家",
+      role: "member",
+      memberType: "merchant",
+    },
   });
   merchantId = merchant.id;
   const creator = await db.user.create({
-    data: { email: `${TAG}-creator@test.local`, passwordHash: "!", nickname: "核实测试达人", role: "member", memberType: "creator" },
+    data: {
+      email: `${TAG}-creator@test.local`,
+      passwordHash: "!",
+      nickname: "核实测试达人",
+      role: "member",
+      memberType: "creator",
+    },
   });
   creatorId = creator.id;
 });
@@ -51,7 +65,9 @@ describe("MemberType / Verification / Recruit.ownerId", () => {
     expect(s).toMatch(/enum MemberType \{[\s\S]*?student[\s\S]*?agent/);
     expect(s).toMatch(/enum Role \{[\s\S]*?agent_admin/);
     expect(s).toContain("enum VerifyStatus");
-    expect(s).toMatch(/enum VerifyStatus \{[\s\S]*?pending[\s\S]*?approved[\s\S]*?rejected[\s\S]*?needs_info/);
+    expect(s).toMatch(
+      /enum VerifyStatus \{[\s\S]*?pending[\s\S]*?approved[\s\S]*?rejected[\s\S]*?needs_info/,
+    );
     expect(s).toContain("model Verification {");
     expect(s).toMatch(/model User \{[\s\S]*?memberType\s+MemberType\?/);
     expect(s).toMatch(/model Recruit \{[\s\S]*?ownerId\s+String\?/);
@@ -109,14 +125,34 @@ describe("MemberType / Verification / Recruit.ownerId", () => {
 
   test("Recruit 可建一条 ownerId 为某用户的记录；平台招募 ownerId 可为空", async () => {
     const owned = await db.recruit.create({
-      data: { title: `${TAG}-商家招募`, city: "无锡", place: "test", eventAt: new Date(), content: "", status: "open", isSample: false, ownerId: merchantId },
+      data: {
+        title: `${TAG}-商家招募`,
+        city: "无锡",
+        place: "test",
+        eventAt: new Date(),
+        content: "",
+        status: "open",
+        isSample: false,
+        ownerId: merchantId,
+      },
     });
     expect(owned.ownerId).toBe(merchantId);
     const platform = await db.recruit.create({
-      data: { title: `${TAG}-平台招募`, city: "无锡", place: "test", eventAt: new Date(), content: "", status: "open", isSample: false },
+      data: {
+        title: `${TAG}-平台招募`,
+        city: "无锡",
+        place: "test",
+        eventAt: new Date(),
+        content: "",
+        status: "open",
+        isSample: false,
+      },
     });
     expect(platform.ownerId).toBeNull();
-    const withOwner = await db.recruit.findUnique({ where: { id: owned.id }, include: { owner: true } });
+    const withOwner = await db.recruit.findUnique({
+      where: { id: owned.id },
+      include: { owner: true },
+    });
     expect(withOwner?.owner?.email).toContain(TAG);
   });
 
@@ -163,7 +199,11 @@ const merchantFields = () => ({
   businessLicenseNo: "91320200MA12345678",
 });
 const testPhone = () => "137" + randomInt(10_000_000, 99_999_999);
-const merchantFiles = () => ({ license: png3("license.png"), idFront: png3("front.png"), idBack: png3("back.png") });
+const merchantFiles = () => ({
+  license: png3("license.png"),
+  idFront: png3("front.png"),
+  idBack: png3("back.png"),
+});
 const creatorFields = () => ({
   realName: `${TAG3}学生`,
   phone: "13900000000",
@@ -192,7 +232,9 @@ function walkFiles(dir: string): string[] {
 }
 
 async function cleanup3() {
-  await db.verification.deleteMany({ where: { user: { email: { contains: TAG3 } } } }).catch(() => undefined);
+  await db.verification
+    .deleteMany({ where: { user: { email: { contains: TAG3 } } } })
+    .catch(() => undefined);
   await db.user.deleteMany({ where: { email: { contains: TAG3 } } }).catch(() => undefined);
   rmSync(TMP3, { recursive: true, force: true });
 }
@@ -200,15 +242,25 @@ async function cleanup3() {
 describe("submitVerification / signup with member type", () => {
   beforeAll(async () => {
     process.env.UPLOAD_DIR = TMP3;
-    const m = await db.user.create({ data: { email: `${TAG3}-m@test.local`, passwordHash: "!", role: "member" } });
+    const m = await db.user.create({
+      data: { email: `${TAG3}-m@test.local`, passwordHash: "!", role: "member" },
+    });
     mUserId = m.id;
-    const c = await db.user.create({ data: { email: `${TAG3}-c@test.local`, passwordHash: "!", role: "member" } });
+    const c = await db.user.create({
+      data: { email: `${TAG3}-c@test.local`, passwordHash: "!", role: "member" },
+    });
     cUserId = c.id;
-    const re = await db.user.create({ data: { email: `${TAG3}-re@test.local`, passwordHash: "!", role: "member" } });
+    const re = await db.user.create({
+      data: { email: `${TAG3}-re@test.local`, passwordHash: "!", role: "member" },
+    });
     reUserId = re.id;
-    const o = await db.user.create({ data: { email: `${TAG3}-o@test.local`, passwordHash: "!", role: "member" } });
+    const o = await db.user.create({
+      data: { email: `${TAG3}-o@test.local`, passwordHash: "!", role: "member" },
+    });
     oUserId = o.id;
-    const r2 = await db.user.create({ data: { email: `${TAG3}-r2@test.local`, passwordHash: "!", role: "member" } });
+    const r2 = await db.user.create({
+      data: { email: `${TAG3}-r2@test.local`, passwordHash: "!", role: "member" },
+    });
     r2UserId = r2.id;
   });
 
@@ -260,7 +312,12 @@ describe("submitVerification / signup with member type", () => {
   test("同一用户重复提交更新同一条 Verification，不另建", async () => {
     const first = await submitVerification(reUserId, "merchant", merchantFields(), merchantFiles());
     expect(first.ok).toBe(true);
-    const again = await submitVerification(reUserId, "merchant", { ...merchantFields(), realName: `${TAG3}店主二` }, merchantFiles());
+    const again = await submitVerification(
+      reUserId,
+      "merchant",
+      { ...merchantFields(), realName: `${TAG3}店主二` },
+      merchantFiles(),
+    );
     expect(again.ok).toBe(true);
     const rows = await db.verification.findMany({ where: { userId: reUserId } });
     expect(rows).toHaveLength(1);
@@ -283,7 +340,14 @@ describe("submitVerification / signup with member type", () => {
 
   test("signup 全套商家资料成功：建用户并建 pending 核实", async () => {
     const email = `${TAG3}-signup-m@test.local`;
-    const r = await signup({ email, password: "longenough1", nickname: "签约测试", memberType: "merchant", fields: { ...merchantFields(), phone: testPhone() }, files: merchantFiles() });
+    const r = await signup({
+      email,
+      password: "longenough1",
+      nickname: "签约测试",
+      memberType: "merchant",
+      fields: { ...merchantFields(), phone: testPhone() },
+      files: merchantFiles(),
+    });
     expect(r.ok).toBe(true);
     const u = await db.user.findUnique({ where: { email } });
     expect(u?.memberType).toBe("student");
@@ -294,7 +358,13 @@ describe("submitVerification / signup with member type", () => {
   test("signup 缺营业执照图失败，且不留下用户（邮箱可重试）", async () => {
     const email = `${TAG3}-signup-fail@test.local`;
     const { license: _l, ...noLicense } = merchantFiles();
-    const r = await signup({ email, password: "longenough1", memberType: "merchant", fields: { ...merchantFields(), phone: testPhone() }, files: noLicense });
+    const r = await signup({
+      email,
+      password: "longenough1",
+      memberType: "merchant",
+      fields: { ...merchantFields(), phone: testPhone() },
+      files: noLicense,
+    });
     expect(r).toMatchObject({ ok: false, error: "请上传营业执照图片" });
     await expect(db.user.findUnique({ where: { email } })).resolves.toBeNull();
   });
@@ -311,7 +381,7 @@ describe("submitVerification / signup with member type", () => {
   });
 
   // ---- Fix round 1: Task 3 review 的两个 Important ----
-  test("verification.ts 不含 \"use server\"：submitVerification 不再是暴露的 server action", () => {
+  test('verification.ts 不含 "use server"：submitVerification 不再是暴露的 server action', () => {
     const src = readFileSync(path.resolve(__dirname, "../src/actions/verification.ts"), "utf-8");
     expect(src).not.toMatch(/^\s*"use server"/m);
   });
@@ -331,14 +401,23 @@ describe("submitVerification / signup with member type", () => {
     const first = await submitVerification(r2UserId, "merchant", merchantFields(), merchantFiles());
     expect(first.ok).toBe(true);
     const old = await db.verification.findUnique({ where: { userId: r2UserId } });
-    const oldPaths = [old?.licenseFile, old?.idFrontFile, old?.idBackFile].filter(Boolean) as string[];
+    const oldPaths = [old?.licenseFile, old?.idFrontFile, old?.idBackFile].filter(
+      Boolean,
+    ) as string[];
     expect(oldPaths).toHaveLength(3);
     for (const p of oldPaths) expect(existsSync(path.join(TMP3, p))).toBe(true);
-    const again = await submitVerification(r2UserId, "merchant", { ...merchantFields(), realName: `${TAG3}店主三` }, merchantFiles());
+    const again = await submitVerification(
+      r2UserId,
+      "merchant",
+      { ...merchantFields(), realName: `${TAG3}店主三` },
+      merchantFiles(),
+    );
     expect(again.ok).toBe(true);
     for (const p of oldPaths) expect(existsSync(path.join(TMP3, p))).toBe(false);
     const now = await db.verification.findUnique({ where: { userId: r2UserId } });
-    const newPaths = [now?.licenseFile, now?.idFrontFile, now?.idBackFile].filter(Boolean) as string[];
+    const newPaths = [now?.licenseFile, now?.idFrontFile, now?.idBackFile].filter(
+      Boolean,
+    ) as string[];
     expect(newPaths).toHaveLength(3);
     for (const p of newPaths) expect(existsSync(path.join(TMP3, p))).toBe(true);
   });
@@ -347,7 +426,9 @@ describe("submitVerification / signup with member type", () => {
     const first = await submitVerification(oUserId, "merchant", merchantFields(), merchantFiles());
     expect(first.ok).toBe(true);
     const old = await db.verification.findUnique({ where: { userId: oUserId } });
-    const oldPaths = [old?.licenseFile, old?.idFrontFile, old?.idBackFile].filter(Boolean) as string[];
+    const oldPaths = [old?.licenseFile, old?.idFrontFile, old?.idBackFile].filter(
+      Boolean,
+    ) as string[];
     expect(oldPaths).toHaveLength(3);
     const again = await submitVerification(oUserId, "creator", creatorFields(), creatorFiles());
     expect(again.ok).toBe(true);
@@ -377,7 +458,9 @@ let nVerifId = "";
 let xVerifId = "";
 
 async function cleanup4() {
-  await db.verification.deleteMany({ where: { userId: { in: [aUserId, rUserId, nUserId, xUserId] } } }).catch(() => undefined);
+  await db.verification
+    .deleteMany({ where: { userId: { in: [aUserId, rUserId, nUserId, xUserId] } } })
+    .catch(() => undefined);
   await db.user.deleteMany({ where: { email: { contains: TAG4 } } }).catch(() => undefined);
   rmSync(TMP4, { recursive: true, force: true });
 }
@@ -385,18 +468,38 @@ async function cleanup4() {
 describe("reviewVerification / admin verification queue", () => {
   beforeAll(async () => {
     process.env.UPLOAD_DIR = TMP4;
-    adminId = (await db.user.create({ data: { email: `${TAG4}-admin@test.local`, passwordHash: "!", role: "admin" } })).id;
-    memberId = (await db.user.create({ data: { email: `${TAG4}-member@test.local`, passwordHash: "!", role: "member" } })).id;
+    adminId = (
+      await db.user.create({
+        data: { email: `${TAG4}-admin@test.local`, passwordHash: "!", role: "admin" },
+      })
+    ).id;
+    memberId = (
+      await db.user.create({
+        data: { email: `${TAG4}-member@test.local`, passwordHash: "!", role: "member" },
+      })
+    ).id;
     const mk = async (suffix: string) =>
-      (await db.user.create({ data: { email: `${TAG4}-${suffix}@test.local`, passwordHash: "!", role: "member" } })).id;
+      (
+        await db.user.create({
+          data: { email: `${TAG4}-${suffix}@test.local`, passwordHash: "!", role: "member" },
+        })
+      ).id;
     aUserId = await mk("a");
     rUserId = await mk("r");
     nUserId = await mk("n");
     xUserId = await mk("x");
-    expect((await submitVerification(aUserId, "merchant", merchantFields(), merchantFiles())).ok).toBe(true);
-    expect((await submitVerification(rUserId, "merchant", merchantFields(), merchantFiles())).ok).toBe(true);
-    expect((await submitVerification(nUserId, "creator", creatorFields(), creatorFiles())).ok).toBe(true);
-    expect((await submitVerification(xUserId, "merchant", merchantFields(), merchantFiles())).ok).toBe(true);
+    expect(
+      (await submitVerification(aUserId, "merchant", merchantFields(), merchantFiles())).ok,
+    ).toBe(true);
+    expect(
+      (await submitVerification(rUserId, "merchant", merchantFields(), merchantFiles())).ok,
+    ).toBe(true);
+    expect((await submitVerification(nUserId, "creator", creatorFields(), creatorFiles())).ok).toBe(
+      true,
+    );
+    expect(
+      (await submitVerification(xUserId, "merchant", merchantFields(), merchantFiles())).ok,
+    ).toBe(true);
     aVerifId = (await db.verification.findUnique({ where: { userId: aUserId } }))!.id;
     rVerifId = (await db.verification.findUnique({ where: { userId: rUserId } }))!.id;
     nVerifId = (await db.verification.findUnique({ where: { userId: nUserId } }))!.id;
@@ -471,7 +574,12 @@ describe("reviewVerification / admin verification queue", () => {
   });
 
   test("不存在的核实 id 应失败", async () => {
-    const res = await reviewVerification("cm0000000000000000000000", "approved", undefined, adminId);
+    const res = await reviewVerification(
+      "cm0000000000000000000000",
+      "approved",
+      undefined,
+      adminId,
+    );
     expect(res.ok).toBe(false);
   });
 
@@ -549,7 +657,9 @@ function resubmitFormData(memberType: "merchant" | "creator", realName: string):
 }
 
 async function cleanupW() {
-  await db.verification.deleteMany({ where: { userId: { in: [wRejUserId, wNeedUserId, wOtherUserId] } } }).catch(() => undefined);
+  await db.verification
+    .deleteMany({ where: { userId: { in: [wRejUserId, wNeedUserId, wOtherUserId] } } })
+    .catch(() => undefined);
   // reviewVerification 给管理员写了 auditLog（userId=wAdminId），先删审计行，
   // 否则删用户时被外键挡住、整批 deleteMany 失败（错误又被 catch 吞掉，用户残留）。
   await db.auditLog.deleteMany({ where: { userId: wAdminId } }).catch(() => undefined);
@@ -560,22 +670,38 @@ async function cleanupW() {
 describe("Fix wave 1: resubmitVerification / 注册回滚失败", () => {
   beforeAll(async () => {
     process.env.UPLOAD_DIR = TMPW;
-    wAdminId = (await db.user.create({ data: { email: `${TAGW}-admin@test.local`, passwordHash: "!", role: "admin" } })).id;
+    wAdminId = (
+      await db.user.create({
+        data: { email: `${TAGW}-admin@test.local`, passwordHash: "!", role: "admin" },
+      })
+    ).id;
     const mk = async (suffix: string) =>
-      (await db.user.create({ data: { email: `${TAGW}-${suffix}@test.local`, passwordHash: "!", role: "member" } })).id;
+      (
+        await db.user.create({
+          data: { email: `${TAGW}-${suffix}@test.local`, passwordHash: "!", role: "member" },
+        })
+      ).id;
     wRejUserId = await mk("rej");
     wNeedUserId = await mk("need");
     wOtherUserId = await mk("other");
     // 被拒用户：商家提交 → 管理员拒绝带备注
-    expect((await submitVerification(wRejUserId, "merchant", merchantFields(), merchantFiles())).ok).toBe(true);
+    expect(
+      (await submitVerification(wRejUserId, "merchant", merchantFields(), merchantFiles())).ok,
+    ).toBe(true);
     const rejId = (await db.verification.findUnique({ where: { userId: wRejUserId } }))!.id;
     expect((await reviewVerification(rejId, "rejected", "营业执照模糊", wAdminId)).ok).toBe(true);
     // 待补资料用户：达人提交 → 管理员要求补资料带备注
-    expect((await submitVerification(wNeedUserId, "creator", creatorFields(), creatorFiles())).ok).toBe(true);
+    expect(
+      (await submitVerification(wNeedUserId, "creator", creatorFields(), creatorFiles())).ok,
+    ).toBe(true);
     const needId = (await db.verification.findUnique({ where: { userId: wNeedUserId } }))!.id;
-    expect((await reviewVerification(needId, "needs_info", "请补身份证反面", wAdminId)).ok).toBe(true);
+    expect((await reviewVerification(needId, "needs_info", "请补身份证反面", wAdminId)).ok).toBe(
+      true,
+    );
     // 他人用户：商家提交 → 批准（重新提交时应保持不动）
-    expect((await submitVerification(wOtherUserId, "merchant", merchantFields(), merchantFiles())).ok).toBe(true);
+    expect(
+      (await submitVerification(wOtherUserId, "merchant", merchantFields(), merchantFiles())).ok,
+    ).toBe(true);
     const otherId = (await db.verification.findUnique({ where: { userId: wOtherUserId } }))!.id;
     expect((await reviewVerification(otherId, "approved", undefined, wAdminId)).ok).toBe(true);
   }, 60000);
@@ -637,10 +763,16 @@ describe("Fix wave 1: resubmitVerification / 注册回滚失败", () => {
   });
 
   test("verify-pending 页显示审核备注与重新提交入口", () => {
-    const page = readFileSync(path.resolve(__dirname, "../src/app/auth/verify-pending/page.tsx"), "utf-8");
+    const page = readFileSync(
+      path.resolve(__dirname, "../src/app/auth/verify-pending/page.tsx"),
+      "utf-8",
+    );
     expect(page).toContain("note");
     expect(page).toContain("ResubmitForm");
-    const form = readFileSync(path.resolve(__dirname, "../src/app/auth/verify-pending/resubmit-form.tsx"), "utf-8");
+    const form = readFileSync(
+      path.resolve(__dirname, "../src/app/auth/verify-pending/resubmit-form.tsx"),
+      "utf-8",
+    );
     expect(form).toContain("resubmitVerification");
     expect(form).toContain("重新提交将使当前核实失效，需重新审核");
   });
@@ -650,7 +782,13 @@ describe("Fix wave 1: resubmitVerification / 注册回滚失败", () => {
     const spy = vi.spyOn(db.user, "delete").mockRejectedValueOnce(new Error("db down"));
     try {
       const { license: _l, ...noLicense } = merchantFiles();
-      const r = await signup({ email, password: "longenough1", memberType: "merchant", fields: { ...merchantFields(), phone: testPhone() }, files: noLicense });
+      const r = await signup({
+        email,
+        password: "longenough1",
+        memberType: "merchant",
+        fields: { ...merchantFields(), phone: testPhone() },
+        files: noLicense,
+      });
       expect(r.ok).toBe(false);
       expect(r.error).toBe("注册失败，请联系管理员处理");
       // 删除失败，用户行仍在（之后手动清理）

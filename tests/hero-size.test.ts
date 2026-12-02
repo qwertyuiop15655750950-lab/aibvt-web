@@ -37,7 +37,9 @@ function stripMedia(src: string): string {
 }
 const desktopCss = stripMedia(css);
 function baseRule(selector: string): string {
-  const m = desktopCss.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\{([^}]*)\\}`));
+  const m = desktopCss.match(
+    new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\{([^}]*)\\}`),
+  );
   return m ? m[1] : "";
 }
 
@@ -74,7 +76,9 @@ describe("Hero 轮播尺寸：手机端全宽 3:2", () => {
     const blocks = [...css.matchAll(/@media \(max-width:760px\)\{([\s\S]*?)\n  \}/g)];
     const last = selector.split(" ").pop()!;
     for (const b of blocks) {
-      const m = b[1].match(new RegExp(`[^{}]*${last.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\{([^}]*)\\}`));
+      const m = b[1].match(
+        new RegExp(`[^{}]*${last.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\{([^}]*)\\}`),
+      );
       if (m) return m[1];
     }
     return "";

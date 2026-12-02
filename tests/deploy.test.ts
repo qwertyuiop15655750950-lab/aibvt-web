@@ -26,7 +26,9 @@ describe("P1-14 nginx rate limiting", () => {
   });
   test("部署排除公开上传目录并由服务用户持有签名目录", () => {
     const sh = read("deploy/deploy.sh");
-    const publicSync = sh.split(/\r?\n/).find(line => line.startsWith("rsync ") && line.includes(" public/ "));
+    const publicSync = sh
+      .split(/\r?\n/)
+      .find((line) => line.startsWith("rsync ") && line.includes(" public/ "));
     const service = read("deploy/aibvt.service");
     expect(publicSync).toContain("--exclude='/uploads/'");
     expect(service).toContain("User=ubuntu");

@@ -9,7 +9,9 @@ export async function POST(req: Request) {
   const phone = String(body?.phone ?? "").trim();
   const purpose = String(body?.purpose ?? "login").trim() || "login";
   if (purpose !== "login") return jsonResponse(fail("验证码用途无效，请从对应页面获取"), 400);
-  const proxyIp = (req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",").at(-1))?.trim();
+  const proxyIp = (
+    req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",").at(-1)
+  )?.trim();
   const ip = proxyIp && isIP(proxyIp) ? proxyIp : null;
   let r;
   try {
@@ -19,7 +21,13 @@ export async function POST(req: Request) {
   }
   if (!r.ok) {
     const status = r.status === 400 ? 400 : 429;
-    return jsonResponse(fail(r.error ?? "发送失败", status === 429 ? ApiErrorCode.RATE_LIMITED : ApiErrorCode.BAD_REQUEST), status);
+    return jsonResponse(
+      fail(
+        r.error ?? "发送失败",
+        status === 429 ? ApiErrorCode.RATE_LIMITED : ApiErrorCode.BAD_REQUEST,
+      ),
+      status,
+    );
   }
   return jsonResponse(ok({ testMode: r.testMode }, "发送成功"));
 }

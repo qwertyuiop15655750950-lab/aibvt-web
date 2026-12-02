@@ -11,14 +11,31 @@ function esc(s: string) {
 }
 
 export async function GET() {
-  let items: { id: string; title: string; summary: string; publishedAt: Date; isSample: boolean }[] = [];
+  let items: {
+    id: string;
+    title: string;
+    summary: string;
+    publishedAt: Date;
+    isSample: boolean;
+  }[] = [];
   try {
-    items = await db.announcement.findMany({ where: { status: "published" }, orderBy: { publishedAt: "desc" }, take: 20 });
+    items = await db.announcement.findMany({
+      where: { status: "published" },
+      orderBy: { publishedAt: "desc" },
+      take: 20,
+    });
   } catch (e) {
     // 不吞错返回空 feed：DB 故障应是真 500，而不是一份看似正常的空 RSS（2026-11-17 审查 Optional）。
     console.error("[feed] announcement query failed", e);
     throw e;
   }
-  const rss = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${esc(SITE_NAME)}</title><link>${SITE_URL}</link><description>红薯商书院公告</description>${publicContent(items).map((a) => `<item><title>${esc((a.isSample ? "【示例】" : "") + a.title)}</title><link>${SITE_URL}/announcements/${a.id}</link><description>${esc(a.summary)}</description><pubDate>${a.publishedAt.toUTCString()}</pubDate></item>`).join("")}</channel></rss>`;
+  const rss = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${esc(SITE_NAME)}</title><link>${SITE_URL}</link><description>红薯商书院公告</description>${publicContent(
+    items,
+  )
+    .map(
+      (a) =>
+        `<item><title>${esc((a.isSample ? "【示例】" : "") + a.title)}</title><link>${SITE_URL}/announcements/${a.id}</link><description>${esc(a.summary)}</description><pubDate>${a.publishedAt.toUTCString()}</pubDate></item>`,
+    )
+    .join("")}</channel></rss>`;
   return new Response(rss, { headers: { "Content-Type": "application/rss+xml; charset=utf-8" } });
 }

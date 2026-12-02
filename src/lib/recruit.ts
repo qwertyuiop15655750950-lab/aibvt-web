@@ -20,7 +20,11 @@ export function recruitSummary(r: RecruitCounts) {
     amateur: Math.max(0, r.needAmateur - r.gotAmateur),
   };
   const totalNeed = r.needCamera + r.needLive + r.needNote + r.needAmateur;
-  const totalGot = clamp(r.gotCamera, r.needCamera) + clamp(r.gotLive, r.needLive) + clamp(r.gotNote, r.needNote) + clamp(r.gotAmateur, r.needAmateur);
+  const totalGot =
+    clamp(r.gotCamera, r.needCamera) +
+    clamp(r.gotLive, r.needLive) +
+    clamp(r.gotNote, r.needNote) +
+    clamp(r.gotAmateur, r.needAmateur);
   const isFull = totalNeed > 0 && totalGot >= totalNeed;
   return { remaining, totalNeed, totalGot, isFull, feePerPerson: r.feePerPerson ?? null };
 }

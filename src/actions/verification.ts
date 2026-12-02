@@ -123,11 +123,15 @@ export async function submitVerification(
   // 实名防重（2026-11-18 接手）：同一身份证号已绑定其他账号、且该记录非 rejected 时拒绝。
   // idCardHash 走唯一索引，凭哈希判断，不比对明文。
   const idCardHash = hashIdCard(fields.idCardNo.trim());
-  const idCardConflict = await db.verification.findUnique({ where: { idCardHash } }).catch(() => null);
+  const idCardConflict = await db.verification
+    .findUnique({ where: { idCardHash } })
+    .catch(() => null);
   if (idCardConflict && idCardConflict.userId !== userId && idCardConflict.status !== "rejected") {
     return { ok: false, error: "该身份证号已用于其他账号的实名认证" };
   }
-  const saved: Partial<Record<"licenseFile" | "studentCardFile" | "idFrontFile" | "idBackFile", string>> = {};
+  const saved: Partial<
+    Record<"licenseFile" | "studentCardFile" | "idFrontFile" | "idBackFile", string>
+  > = {};
   try {
     for (const key of REQUIRED_FILES[memberType]) {
       saved[FILE_COLUMN[key]] = await saveVerificationFile(userId, key, files[key] as File);
@@ -158,7 +162,9 @@ export async function submitVerification(
   };
   try {
     await db.verification.upsert({
-      where: { userId }, update: { ...data, assignedAgentId: null, revision: { increment: 1 } }, create: { userId, ...data },
+      where: { userId },
+      update: { ...data, assignedAgentId: null, revision: { increment: 1 } },
+      create: { userId, ...data },
     });
   } catch {
     await cleanupFiles(Object.values(saved));
@@ -171,9 +177,12 @@ export async function submitVerification(
   if (existing) {
     const newPaths = new Set(Object.values(saved));
     await cleanupFiles(
-      [existing.licenseFile, existing.studentCardFile, existing.idFrontFile, existing.idBackFile].filter(
-        (p): p is string => !!p && !newPaths.has(p),
-      ),
+      [
+        existing.licenseFile,
+        existing.studentCardFile,
+        existing.idFrontFile,
+        existing.idBackFile,
+      ].filter((p): p is string => !!p && !newPaths.has(p)),
     );
   }
   return { ok: true };
@@ -199,16 +208,23 @@ export async function reviewVerification(
   if (!REVIEW_DECISIONS.includes(decision)) return { ok: false, error: "非法审核决定" };
   if (!actorId) return { ok: false, error: "无权限", forbidden: true };
   const actor = await db.user.findUnique({ where: { id: actorId } }).catch(() => null);
-  if (!actor || actor.status !== "active" || !(roleAllowed(actor.role, "admin") || actor.role === "agent_admin")) {
+  if (
+    !actor ||
+    actor.status !== "active" ||
+    !(roleAllowed(actor.role, "admin") || actor.role === "agent_admin")
+  ) {
     return { ok: false, error: "无权限", forbidden: true };
   }
   const scope = verificationScope(actor);
   const v = await db.verification.findFirst({ where: { id, ...scope } });
-  if (!v) return { ok: false, error: "无权限或核实记录不存在", forbidden: actor.role === "agent_admin" };
+  if (!v)
+    return { ok: false, error: "无权限或核实记录不存在", forbidden: actor.role === "agent_admin" };
   const trimmedNote = note?.trim() || "";
   if (decision === "rejected" && !trimmedNote) return { ok: false, error: "拒绝须填写原因" };
-  if (decision === "needs_info" && !trimmedNote) return { ok: false, error: "要求补资料须填写说明" };
-  if (v.status !== "pending") return { ok: false, error: `该核实已处理（${v.status}），不可重复审核` };
+  if (decision === "needs_info" && !trimmedNote)
+    return { ok: false, error: "要求补资料须填写说明" };
+  if (v.status !== "pending")
+    return { ok: false, error: `该核实已处理（${v.status}），不可重复审核` };
   // 原子守卫（2026-11-17 审查建议）：更新带 status=pending 条件，并发/重复审核时
   // 后到者影响 0 行即整事务回滚，不双重生效。
   let conflict = false;
@@ -230,19 +246,37 @@ export async function reviewVerification(
         throw new Error("该核实已处理，不可重复审核");
       }
       if (decision === "approved") {
-        const target = await tx.user.findUnique({ where: { id: v.userId }, select: { role: true } });
+        const target = await tx.user.findUnique({
+          where: { id: v.userId },
+          select: { role: true },
+        });
         if (!target) throw new Error("用户不存在");
-        const role = v.memberType === "agent"
-          ? (target.role === "member" ? "agent_admin" : target.role)
-          : (target.role === "agent_admin" ? "member" : target.role);
+        const role =
+          v.memberType === "agent"
+            ? target.role === "member"
+              ? "agent_admin"
+              : target.role
+            : target.role === "agent_admin"
+              ? "member"
+              : target.role;
         await tx.user.update({ where: { id: v.userId }, data: { memberType: v.memberType, role } });
       }
       await tx.auditLog.create({
-        data: { userId: actorId, action: "verification.review", targetType: "verification", targetId: id, detail: decision },
+        data: {
+          userId: actorId,
+          action: "verification.review",
+          targetType: "verification",
+          targetId: id,
+          detail: decision,
+        },
       });
     });
   } catch {
-    if (conflict && actor.role === "agent_admin" && !await db.verification.findFirst({ where: { id, ...scope }, select: { id: true } })) {
+    if (
+      conflict &&
+      actor.role === "agent_admin" &&
+      !(await db.verification.findFirst({ where: { id, ...scope }, select: { id: true } }))
+    ) {
       return { ok: false, error: "无权限", forbidden: true };
     }
     return { ok: false, error: conflict ? "该核实已处理，不可重复审核" : "审核失败，请重试" };

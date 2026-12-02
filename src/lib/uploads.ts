@@ -33,12 +33,30 @@ export function getUploadDir(): string {
 /** 按文件头魔数判图片类型（不信客户端声明的 MIME）：与声明不符返回 null 应拒绝（2026-11-17 审查建议）。 */
 export function sniffImageExt(buf: Uint8Array): "jpg" | "png" | "webp" | null {
   if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return "jpg";
-  if (buf.length >= 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47 && buf[4] === 0x0d && buf[5] === 0x0a && buf[6] === 0x1a && buf[7] === 0x0a) return "png";
+  if (
+    buf.length >= 8 &&
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47 &&
+    buf[4] === 0x0d &&
+    buf[5] === 0x0a &&
+    buf[6] === 0x1a &&
+    buf[7] === 0x0a
+  )
+    return "png";
   if (
     buf.length >= 12 &&
-    buf[0] === 0x52 && buf[1] === 0x49 && buf[2] === 0x46 && buf[3] === 0x46 &&
-    buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50
-  ) return "webp";
+    buf[0] === 0x52 &&
+    buf[1] === 0x49 &&
+    buf[2] === 0x46 &&
+    buf[3] === 0x46 &&
+    buf[8] === 0x57 &&
+    buf[9] === 0x45 &&
+    buf[10] === 0x42 &&
+    buf[11] === 0x50
+  )
+    return "webp";
   return null;
 }
 
@@ -75,7 +93,11 @@ export async function unlinkVerificationFile(relPath: string): Promise<void> {
  * The filename never contains the user-supplied original filename; the
  * extension is derived from the MIME type, not the upload name.
  */
-export async function saveVerificationFile(userId: string, field: string, file: File): Promise<string> {
+export async function saveVerificationFile(
+  userId: string,
+  field: string,
+  file: File,
+): Promise<string> {
   const ext = ALLOWED_MIME[file.type];
   if (!ext) {
     throw new Error("只接受图片文件（image/jpeg、image/png、image/webp）");

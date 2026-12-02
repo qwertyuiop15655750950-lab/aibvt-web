@@ -15,7 +15,12 @@ vi.mock("@/lib/auth", () => ({ auth: async () => sessionHolder.session }));
 const TMP = mkdtempSync(path.join(os.tmpdir(), "aibvt-uploads-"));
 process.env.UPLOAD_DIR = TMP;
 
-import { deleteVerificationFile, getUploadDir, readVerificationFile, saveVerificationFile } from "../src/lib/uploads";
+import {
+  deleteVerificationFile,
+  getUploadDir,
+  readVerificationFile,
+  saveVerificationFile,
+} from "../src/lib/uploads";
 import { GET } from "../src/app/api/admin/verification-file/route";
 import { db } from "../src/lib/db";
 
@@ -32,15 +37,31 @@ async function cleanup() {
 
 beforeAll(async () => {
   const admin = await db.user.create({
-    data: { email: `${TAG}-admin@test.local`, passwordHash: "!", nickname: "上传测试管理员", role: "admin" },
+    data: {
+      email: `${TAG}-admin@test.local`,
+      passwordHash: "!",
+      nickname: "上传测试管理员",
+      role: "admin",
+    },
   });
   adminId = admin.id;
   const member = await db.user.create({
-    data: { email: `${TAG}-member@test.local`, passwordHash: "!", nickname: "上传测试普通用户", role: "member" },
+    data: {
+      email: `${TAG}-member@test.local`,
+      passwordHash: "!",
+      nickname: "上传测试普通用户",
+      role: "member",
+    },
   });
   memberId = member.id;
   const suspended = await db.user.create({
-    data: { email: `${TAG}-suspended@test.local`, passwordHash: "!", nickname: "上传测试停用管理员", role: "admin", status: "suspended" },
+    data: {
+      email: `${TAG}-suspended@test.local`,
+      passwordHash: "!",
+      nickname: "上传测试停用管理员",
+      role: "admin",
+      status: "suspended",
+    },
   });
   suspendedAdminId = suspended.id;
 });
@@ -120,26 +141,42 @@ describe("deleteVerificationFile", () => {
 describe("GET /api/admin/verification-file", () => {
   test("未登录（无 session）返回 401", async () => {
     sessionHolder.session = null;
-    const res = await GET(new NextRequest("http://localhost/api/admin/verification-file?file=verification/u1/license-1.png"));
+    const res = await GET(
+      new NextRequest(
+        "http://localhost/api/admin/verification-file?file=verification/u1/license-1.png",
+      ),
+    );
     expect(res.status).toBe(401);
   });
 
   test("普通会员返回 403", async () => {
     sessionHolder.session = { user: { id: memberId } };
-    const res = await GET(new NextRequest("http://localhost/api/admin/verification-file?file=verification/u1/license-1.png"));
+    const res = await GET(
+      new NextRequest(
+        "http://localhost/api/admin/verification-file?file=verification/u1/license-1.png",
+      ),
+    );
     expect(res.status).toBe(403);
   });
 
   test("已停用管理员返回 403（角色每次查库，不只信 JWT）", async () => {
     sessionHolder.session = { user: { id: suspendedAdminId } };
-    const res = await GET(new NextRequest("http://localhost/api/admin/verification-file?file=verification/u1/license-1.png"));
+    const res = await GET(
+      new NextRequest(
+        "http://localhost/api/admin/verification-file?file=verification/u1/license-1.png",
+      ),
+    );
     expect(res.status).toBe(403);
   });
 
   test("管理员可读到已保存的文件，字节一致", async () => {
     const rel = await saveVerificationFile("u1", "idFront", pngFile());
     sessionHolder.session = { user: { id: adminId } };
-    const res = await GET(new NextRequest(`http://localhost/api/admin/verification-file?file=${encodeURIComponent(rel)}`));
+    const res = await GET(
+      new NextRequest(
+        `http://localhost/api/admin/verification-file?file=${encodeURIComponent(rel)}`,
+      ),
+    );
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("image/png");
     const buf = Buffer.from(await res.arrayBuffer());
@@ -148,13 +185,21 @@ describe("GET /api/admin/verification-file", () => {
 
   test("管理员请求不存在的文件返回 404", async () => {
     sessionHolder.session = { user: { id: adminId } };
-    const res = await GET(new NextRequest("http://localhost/api/admin/verification-file?file=verification/u1/nope-1.png"));
+    const res = await GET(
+      new NextRequest(
+        "http://localhost/api/admin/verification-file?file=verification/u1/nope-1.png",
+      ),
+    );
     expect(res.status).toBe(404);
   });
 
   test("管理员请求穿越路径返回 404", async () => {
     sessionHolder.session = { user: { id: adminId } };
-    const res = await GET(new NextRequest("http://localhost/api/admin/verification-file?file=verification%2F..%2F..%2Fpackage.json"));
+    const res = await GET(
+      new NextRequest(
+        "http://localhost/api/admin/verification-file?file=verification%2F..%2F..%2Fpackage.json",
+      ),
+    );
     expect(res.status).toBe(404);
   });
 });

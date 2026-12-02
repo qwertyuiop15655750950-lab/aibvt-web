@@ -1,12 +1,23 @@
 import { describe, expect, test } from "vitest";
 import { canApply, recruitSummary } from "../src/lib/recruit";
-import { publishContent, archiveContent, validateTransition, validateTransitionFor } from "../src/lib/publish";
+import {
+  publishContent,
+  archiveContent,
+  validateTransition,
+  validateTransitionFor,
+} from "../src/lib/publish";
 import { reviewApplication } from "../src/lib/review";
 import { jsonLd, pageMeta } from "../src/lib/seo";
 
 const full = {
-  needCamera: 2, gotCamera: 2, needLive: 1, gotLive: 1,
-  needNote: 1, gotNote: 0, needAmateur: 0, gotAmateur: 0,
+  needCamera: 2,
+  gotCamera: 2,
+  needLive: 1,
+  gotLive: 1,
+  needNote: 1,
+  gotNote: 0,
+  needAmateur: 0,
+  gotAmateur: 0,
   status: "open" as const,
 };
 const open = { ...full, gotCamera: 1, gotLive: 0 };
@@ -27,11 +38,15 @@ describe("Task 4 domain", () => {
   });
   test("reviewApplication rejects without note", async () => {
     const db = fakeDb();
-    await expect(reviewApplication(db as never, "app1", "rejected", undefined, "admin1")).rejects.toThrow(/原因/);
+    await expect(
+      reviewApplication(db as never, "app1", "rejected", undefined, "admin1"),
+    ).rejects.toThrow(/原因/);
   });
   test("reviewApplication needs_info requires an actionable note", async () => {
     const db = fakeDb();
-    await expect(reviewApplication(db as never, "app1", "needs_info", undefined, "admin1")).rejects.toThrow(/补资料/);
+    await expect(
+      reviewApplication(db as never, "app1", "needs_info", undefined, "admin1"),
+    ).rejects.toThrow(/补资料/);
   });
   test("reviewApplication approved creates Influencer source=application", async () => {
     const db = fakeDb();
@@ -47,7 +62,9 @@ describe("Task 4 domain", () => {
   });
   test("publishContent refuses sample items", async () => {
     const db = fakeDb();
-    await expect(publishContent(db as never, "announcement", "sample1", "admin1")).rejects.toThrow(/示例/);
+    await expect(publishContent(db as never, "announcement", "sample1", "admin1")).rejects.toThrow(
+      /示例/,
+    );
   });
   test("publishContent publishes a draft and audits", async () => {
     const db = fakeDb();
@@ -59,7 +76,10 @@ describe("Task 4 domain", () => {
     const db = fakeDb();
     const out = await publishContent(db as never, "course", "course1", "admin1");
     expect(out.status).toBe("published");
-    expect((db as unknown as { __lastUpdate: Record<string, Record<string, unknown>> }).__lastUpdate.course).not.toHaveProperty("publishedAt");
+    expect(
+      (db as unknown as { __lastUpdate: Record<string, Record<string, unknown>> }).__lastUpdate
+        .course,
+    ).not.toHaveProperty("publishedAt");
   });
   test("recruit publish/archive use open/full machine (P0-2)", async () => {
     const db = fakeDb();
@@ -99,9 +119,35 @@ describe("Task 4 domain", () => {
 
 function fakeDb(hasInfluencer = false) {
   const apps: Record<string, Record<string, unknown>> = {
-    app1: { id: "app1", userId: "user1", status: "pending", name: "测试达人", accountName: "测试达人", accountUrl: "https://www.xiaohongshu.com/user/test", track: "meiye", platform: "douyin", city: "无锡" },
-    "app-noname": { id: "app-noname", status: "pending", name: "", accountName: "", accountUrl: "https://www.xiaohongshu.com/user/test", track: "meiye", city: "无锡" },
-    "app-badurl": { id: "app-badurl", status: "pending", name: "有名字", accountName: "有名字", accountUrl: "https://example.com/unknown", track: "meiye", city: "无锡" },
+    app1: {
+      id: "app1",
+      userId: "user1",
+      status: "pending",
+      name: "测试达人",
+      accountName: "测试达人",
+      accountUrl: "https://www.xiaohongshu.com/user/test",
+      track: "meiye",
+      platform: "douyin",
+      city: "无锡",
+    },
+    "app-noname": {
+      id: "app-noname",
+      status: "pending",
+      name: "",
+      accountName: "",
+      accountUrl: "https://www.xiaohongshu.com/user/test",
+      track: "meiye",
+      city: "无锡",
+    },
+    "app-badurl": {
+      id: "app-badurl",
+      status: "pending",
+      name: "有名字",
+      accountName: "有名字",
+      accountUrl: "https://example.com/unknown",
+      track: "meiye",
+      city: "无锡",
+    },
   };
   const anns: Record<string, { id: string; status: string; isSample: boolean }> = {
     sample1: { id: "sample1", status: "draft", isSample: true },
@@ -149,32 +195,46 @@ function fakeDb(hasInfluencer = false) {
     },
     auditLogCreate: auditLog,
     __lastUpdate: lastUpdate,
-    $transaction: async <T>(fn: (tx: unknown) => Promise<T>) => fn({
-      application: {
-        findUnique: async ({ where }: { where: { id: string } }) => apps[where.id] ?? null,
-        updateMany: async ({ where, data }: { where: { id: string; status?: string }; data: Record<string, unknown> }) => {
-          const row = apps[where.id];
-          if (!row || (where.status !== undefined && row.status !== where.status)) return { count: 0 };
-          Object.assign(row, data);
-          return { count: 1 };
+    $transaction: async <T>(fn: (tx: unknown) => Promise<T>) =>
+      fn({
+        application: {
+          findUnique: async ({ where }: { where: { id: string } }) => apps[where.id] ?? null,
+          updateMany: async ({
+            where,
+            data,
+          }: {
+            where: { id: string; status?: string };
+            data: Record<string, unknown>;
+          }) => {
+            const row = apps[where.id];
+            if (!row || (where.status !== undefined && row.status !== where.status))
+              return { count: 0 };
+            Object.assign(row, data);
+            return { count: 1 };
+          },
         },
-      },
-      $queryRaw: async () => [],
-      verification: { findFirst: async () => ({ realName: "测试", idCardNo: "342200200012011234", phone: "13800000000" }) },
-      creatorContract: { findFirst: async () => null, create: async () => ({ id: "contract1" }) },
-      influencer: {
-        createMany: async ({ data }: { data: Record<string, unknown> }) => {
-          if (hasInfluencer) return { count: 0 };
-          influencer.created.push(data);
-          return { count: 1 };
+        $queryRaw: async () => [],
+        verification: {
+          findFirst: async () => ({
+            realName: "测试",
+            idCardNo: "342200200012011234",
+            phone: "13800000000",
+          }),
         },
-      },
-      auditLog: {
-        create: async ({ data }: { data: Record<string, unknown> }) => {
-          auditLog.created.push(data);
-          return data;
+        creatorContract: { findFirst: async () => null, create: async () => ({ id: "contract1" }) },
+        influencer: {
+          createMany: async ({ data }: { data: Record<string, unknown> }) => {
+            if (hasInfluencer) return { count: 0 };
+            influencer.created.push(data);
+            return { count: 1 };
+          },
         },
-      },
-    }),
+        auditLog: {
+          create: async ({ data }: { data: Record<string, unknown> }) => {
+            auditLog.created.push(data);
+            return data;
+          },
+        },
+      }),
   };
 }

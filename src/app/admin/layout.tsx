@@ -15,6 +15,24 @@ export const metadata = {
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireRole("admin");
-  async function logout() { "use server"; await signOut({ redirectTo: "/auth/signin" }); }
-  return <StitchShell logout={<form action={logout}><button className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-outline-variant text-on-surface-variant font-label text-label-md"><span className="material-symbols-outlined text-body-lg" aria-hidden="true">logout</span>退出</button></form>}>{children}</StitchShell>;
+  async function logout() {
+    "use server";
+    await signOut({ redirectTo: "/auth/signin" });
+  }
+  return (
+    <StitchShell
+      logout={
+        <form action={logout}>
+          <button className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-outline-variant text-on-surface-variant font-label text-label-md">
+            <span className="material-symbols-outlined text-body-lg" aria-hidden="true">
+              logout
+            </span>
+            退出
+          </button>
+        </form>
+      }
+    >
+      {children}
+    </StitchShell>
+  );
 }

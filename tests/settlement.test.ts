@@ -7,11 +7,19 @@ describe("订单 95/5 结算（总纲 6.1/6.2）", () => {
   });
 
   test("800 元订单拆 760 / 40", () => {
-    expect(splitOrder(80000)).toEqual({ totalCents: 80000, studentCents: 76000, platformCents: 4000 });
+    expect(splitOrder(80000)).toEqual({
+      totalCents: 80000,
+      studentCents: 76000,
+      platformCents: 4000,
+    });
   });
 
   test("9800 元订单拆 9310 / 490", () => {
-    expect(splitOrder(980000)).toEqual({ totalCents: 980000, studentCents: 931000, platformCents: 49000 });
+    expect(splitOrder(980000)).toEqual({
+      totalCents: 980000,
+      studentCents: 931000,
+      platformCents: 49000,
+    });
   });
 
   test("学生 + 平台恒等于总额（任意金额无浮点误差）", () => {

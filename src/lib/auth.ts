@@ -34,7 +34,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
         const ok = await verifyPassword(password, user.passwordHash);
         if (!ok) return null;
-        return { id: user.id, email: user.email, name: redactIdCards(user.nickname) ?? user.email, role: user.role } as never;
+        return {
+          id: user.id,
+          email: user.email,
+          name: redactIdCards(user.nickname) ?? user.email,
+          role: user.role,
+        } as never;
       },
     }),
     // 手机号验证码登录：与小程序共用同一张 User 表与同一份验证码记录，
@@ -51,7 +56,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!v.ok) return null;
         const user = await smsAccount(phone);
         if (user.status !== "active") return null;
-        return { id: user.id, email: user.email, name: redactIdCards(user.nickname) ?? phone, role: user.role } as never;
+        return {
+          id: user.id,
+          email: user.email,
+          name: redactIdCards(user.nickname) ?? phone,
+          role: user.role,
+        } as never;
       },
     }),
   ],
@@ -73,7 +83,9 @@ export async function currentUser() {
   return session?.user ?? null;
 }
 
-export async function requireRole(role: "admin" | "super_admin"): Promise<{ id: string; role: string }> {
+export async function requireRole(
+  role: "admin" | "super_admin",
+): Promise<{ id: string; role: string }> {
   const session = await auth();
   const userId = (session?.user as { id?: string } | undefined)?.id;
   if (!userId) redirect("/auth/signin");

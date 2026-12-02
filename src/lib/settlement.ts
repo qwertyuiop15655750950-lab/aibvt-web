@@ -47,7 +47,13 @@ export const ORDER_SERVICE_TYPES = ["note", "visit", "koc", "operation", "packag
 export type OrderServiceType = (typeof ORDER_SERVICE_TYPES)[number];
 
 // 订单状态机（总纲 5.2：待接 → 执行中 → 待验收 → 已结算；另有取消/争议兜底）。
-export const ORDER_STATUSES = ["pending", "in_progress", "awaiting_accept", "settled", "cancelled"] as const;
+export const ORDER_STATUSES = [
+  "pending",
+  "in_progress",
+  "awaiting_accept",
+  "settled",
+  "cancelled",
+] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 /** 状态流转白名单：只能按有向边前进，禁止回退或跳跃（已结算/取消为终态）。 */

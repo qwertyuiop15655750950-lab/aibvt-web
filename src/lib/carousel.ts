@@ -48,7 +48,11 @@ export async function assertCanActivate(db: CarouselDb, excludeId?: string): Pro
 }
 
 export async function getActiveCarouselSlides(db: CarouselDb): Promise<unknown[]> {
-  return db.carouselSlide.findMany({ where: { isActive: true }, orderBy: { sort: "asc" }, take: 5 });
+  return db.carouselSlide.findMany({
+    where: { isActive: true },
+    orderBy: { sort: "asc" },
+    take: 5,
+  });
 }
 
 /** 存轮播图到 public/carousel/，返回公开 URL；文件名安全随机，不用原文件名。 */

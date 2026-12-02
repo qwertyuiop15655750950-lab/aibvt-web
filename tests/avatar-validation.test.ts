@@ -6,7 +6,11 @@ import { pngBytes } from "./fixtures/png";
 
 vi.mock("@/lib/api-user", () => ({ activeApiUser: async () => ({ id: "avatar-test" }) }));
 vi.mock("@/lib/db", () => ({ db: { user: { update: vi.fn() } } }));
-vi.mock("@/lib/oss", () => ({ ossEnabled: () => true, putObject: vi.fn(), publicUrl: () => "https://example.test/avatar.png" }));
+vi.mock("@/lib/oss", () => ({
+  ossEnabled: () => true,
+  putObject: vi.fn(),
+  publicUrl: () => "https://example.test/avatar.png",
+}));
 
 test("损坏头像不会写入存储或替换已保存的头像", async () => {
   const upload = (bytes: Uint8Array<ArrayBuffer>) => {

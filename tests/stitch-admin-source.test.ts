@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import sidebar from "../src/design/stitch-admin/sidebar.json";
 test("13页原始Stitch源文件完整保留，不混入预览提示或旧后台结构", () => {
-  const files = readdirSync("src/design/stitch-admin").filter(f => f.endsWith(".html"));
+  const files = readdirSync("src/design/stitch-admin").filter((f) => f.endsWith(".html"));
   expect(files).toHaveLength(13);
   for (const file of files) {
     const text = readFileSync(`src/design/stitch-admin/${file}`, "utf8");
@@ -24,7 +24,14 @@ test("框架样式直接使用Stitch编译token并隔离于前台", () => {
 test("上传页保留原稿关键布局但不提供伪造成功的演示开关", () => {
   const original = readFileSync("src/design/stitch-admin/13.html", "utf8");
   const actual = readFileSync("src/app/admin/videos/video-picker.tsx", "utf8");
-  for (const token of ["min-h-[340px]", "p-gutter-xl", "md:col-span-5", "md:col-span-7", "panel-uploading", "panel-success"]) {
+  for (const token of [
+    "min-h-[340px]",
+    "p-gutter-xl",
+    "md:col-span-5",
+    "md:col-span-7",
+    "panel-uploading",
+    "panel-success",
+  ]) {
     expect(original).toContain(token);
     expect(actual).toContain(token);
   }
@@ -32,5 +39,7 @@ test("上传页保留原稿关键布局但不提供伪造成功的演示开关",
   expect(actual).toContain("request.status === 201 && body.code === 0");
   expect(actual).toContain("request.send(file)");
   expect(actual).toContain('href="/admin/video-library"');
-  expect(readFileSync("src/app/admin/video-library/page.tsx", "utf8")).toContain("db.auditLog.findMany");
+  expect(readFileSync("src/app/admin/video-library/page.tsx", "utf8")).toContain(
+    "db.auditLog.findMany",
+  );
 });

@@ -16,7 +16,10 @@ function subLinesOf(pageFile: string): string[] {
   expect(m, `${pageFile} 须传 subLines`).not.toBeNull();
   const body = m![1];
   // 每行一个元素（字符串字面量或模板字面量开头），模板里的 ${...} 含引号不另计
-  return body.split("\n").map((l) => l.trim()).filter((l) => l.startsWith('"') || l.startsWith("`"));
+  return body
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l.startsWith('"') || l.startsWith("`"));
 }
 
 describe("爆文笔记：排名规则", () => {
@@ -69,7 +72,17 @@ describe("爆文笔记：种子 100 条", () => {
   test("模型 HotNote 有标题、作者、简介、四项数据、状态与 isSample", () => {
     const schema = read("prisma/schema.prisma");
     expect(schema).toContain("model HotNote");
-    for (const f of ["title", "creatorName", "creatorBio", "likes", "comments", "shares", "favorites", "status", "isSample"]) {
+    for (const f of [
+      "title",
+      "creatorName",
+      "creatorBio",
+      "likes",
+      "comments",
+      "shares",
+      "favorites",
+      "status",
+      "isSample",
+    ]) {
       expect(schema).toContain(f);
     }
   });
@@ -91,7 +104,8 @@ describe("爆文笔记：页面", () => {
     const src = read("src/app/creators/page.tsx");
     expect(src).toContain("hot-top");
     expect(src).toContain("rank <= 3");
-    for (const w of ["点赞", "评论", "转发", "收藏", "creatorName", "creatorBio"]) expect(src).toContain(w);
+    for (const w of ["点赞", "评论", "转发", "收藏", "creatorName", "creatorBio"])
+      expect(src).toContain(w);
     expect(src).toContain("只展示笔记名称");
   });
   test("20 条翻页：page 参数、上一页/下一页、共 5 页", () => {
@@ -167,6 +181,8 @@ describe("爆文行手机排版（2026-11-17 用户报障：标题被挤成竖�
   test("≤760px 元信息换到标题下方一行（flex-wrap + 整行基底）", () => {
     const css = read("src/app/globals.css");
     expect(css).toContain(".hot-row{flex-wrap:wrap;}");
-    expect(css).toMatch(/\.hot-row \.hot-meta\{flex-basis:100%;margin-left:38px;white-space:normal;\}/);
+    expect(css).toMatch(
+      /\.hot-row \.hot-meta\{flex-basis:100%;margin-left:38px;white-space:normal;\}/,
+    );
   });
 });

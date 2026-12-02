@@ -31,7 +31,14 @@ export type InfluencerItem = {
 };
 
 export async function listInfluencers(
-  opts: { track?: string; platform?: string; city?: string; q?: string; page?: number; pageSize?: number } = {},
+  opts: {
+    track?: string;
+    platform?: string;
+    city?: string;
+    q?: string;
+    page?: number;
+    pageSize?: number;
+  } = {},
 ): Promise<PageResult<InfluencerItem>> {
   const { page, pageSize } = clampPage(opts.page, opts.pageSize);
   const where: Prisma.InfluencerWhereInput = { ...publicInfluencerWhere };
@@ -40,9 +47,17 @@ export async function listInfluencers(
   const city = opts.city?.trim().slice(0, 50);
   if (city) where.city = { contains: city };
   const q = opts.q?.trim().slice(0, 50);
-  if (q) where.AND = [{ OR: [{ name: { contains: q, mode: "insensitive" } }, { city: { contains: q } }] }];
+  if (q)
+    where.AND = [
+      { OR: [{ name: { contains: q, mode: "insensitive" } }, { city: { contains: q } }] },
+    ];
   const [rows, total] = await Promise.all([
-    db.influencer.findMany({ where, orderBy: [{ createdAt: "asc" }, { id: "asc" }], skip: (page - 1) * pageSize, take: pageSize }),
+    db.influencer.findMany({
+      where,
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
     db.influencer.count({ where }),
   ]);
   return { items: rows.map(influencerItem), total, page, pageSize };
@@ -100,7 +115,12 @@ export async function listRecruits(
   const { page, pageSize } = clampPage(opts.page, opts.pageSize);
   const where: Prisma.RecruitWhereInput = {};
   const [rows, total] = await Promise.all([
-    db.recruit.findMany({ where, orderBy: { eventAt: "asc" }, skip: (page - 1) * pageSize, take: pageSize }),
+    db.recruit.findMany({
+      where,
+      orderBy: { eventAt: "asc" },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
     db.recruit.count({ where }),
   ]);
   return { items: rows.map(recruitItem), total, page, pageSize };
@@ -156,7 +176,12 @@ export async function listJobs(
   const { page, pageSize } = clampPage(opts.page, opts.pageSize);
   const where: Prisma.JobWhereInput = { status: "published" };
   const [rows, total] = await Promise.all([
-    db.job.findMany({ where, orderBy: { publishedAt: "desc" }, skip: (page - 1) * pageSize, take: pageSize }),
+    db.job.findMany({
+      where,
+      orderBy: { publishedAt: "desc" },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
     db.job.count({ where }),
   ]);
   return { items: rows.map(jobItem), total, page, pageSize };

@@ -5,7 +5,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, test } from "vitest";
-import { hashPassword, normalizeEmail, validateSignup, verifyPassword } from "../src/lib/auth-helpers";
+import {
+  hashPassword,
+  normalizeEmail,
+  validateSignup,
+  verifyPassword,
+} from "../src/lib/auth-helpers";
 import { jsonLdString } from "../src/lib/seo";
 import { sniffImageExt } from "../src/lib/uploads";
 
@@ -44,8 +49,12 @@ describe("第二批：账号与安全小修", () => {
   });
   test("上传魔数校验：按文件头判类型，与声明不符为 null", () => {
     expect(sniffImageExt(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe("jpg");
-    expect(sniffImageExt(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe("png");
-    expect(sniffImageExt(new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]))).toBe("webp");
+    expect(sniffImageExt(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBe(
+      "png",
+    );
+    expect(
+      sniffImageExt(new Uint8Array([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50])),
+    ).toBe("webp");
     expect(sniffImageExt(new Uint8Array([0x25, 0x50, 0x44, 0x46]))).toBeNull();
     expect(sniffImageExt(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0]))).toBeNull();
     expect(read("src/lib/uploads.ts")).toContain("sniffImageExt(buf)");
@@ -70,7 +79,9 @@ describe("第二批：性能与结构", () => {
     expect(existsSync(path.join(root, "src/lib/audit.ts"))).toBe(false);
   });
   test("canSubmitApplication 去掉未用参数；seed-parse 冗余三元已简", () => {
-    expect(read("src/lib/apply.ts")).toContain("canSubmitApplication(submissionsInLastHour: number)");
+    expect(read("src/lib/apply.ts")).toContain(
+      "canSubmitApplication(submissionsInLastHour: number)",
+    );
     expect(read("src/lib/apply.ts")).not.toContain("_now");
     expect(read("src/lib/seed-parse.ts")).not.toContain("? followerRaw : followerRaw || null");
   });
@@ -89,7 +100,11 @@ describe("第二批：性能与结构", () => {
     expect(ver).toContain('status: "pending"');
   });
   test("详情页查询失败记日志并抛错（不再伪装 404），首页失败记日志", () => {
-    for (const f of ["src/app/announcements/[id]/page.tsx", "src/app/courses/[id]/page.tsx", "src/app/recruits/[id]/page.tsx"]) {
+    for (const f of [
+      "src/app/announcements/[id]/page.tsx",
+      "src/app/courses/[id]/page.tsx",
+      "src/app/recruits/[id]/page.tsx",
+    ]) {
       expect(read(f)).toContain("console.error");
       expect(read(f)).not.toContain(".catch(() => null)");
     }
@@ -99,7 +114,9 @@ describe("第二批：性能与结构", () => {
 
 describe("第二批：无障碍与排版", () => {
   test("导航当前页 aria-current，公告 tabs 支持左右方向键", () => {
-    expect(read("src/components/site-nav.tsx")).toContain('aria-current={active ? "page" : undefined}');
+    expect(read("src/components/site-nav.tsx")).toContain(
+      'aria-current={active ? "page" : undefined}',
+    );
     const tabs = read("src/components/announcement-tabs.tsx");
     expect(tabs).toContain("ArrowRight");
     expect(tabs).toContain("ArrowLeft");
@@ -130,8 +147,13 @@ describe("第二批：无障碍与排版", () => {
     expect(read("src/app/creators/page.tsx")).toContain("<h2>");
     expect(read("src/app/recruits/page.tsx")).toContain("<h2>");
     expect(read("src/components/talent-card.tsx")).toContain("headingLevel");
-    expect(read("src/app/influencers/page.tsx")).toContain('headingLevel={2}');
-    for (const f of ["src/app/auth/signin/page.tsx", "src/app/auth/signup/page.tsx", "src/app/apply/page.tsx", "src/app/apply/takedown/page.tsx"]) {
+    expect(read("src/app/influencers/page.tsx")).toContain("headingLevel={2}");
+    for (const f of [
+      "src/app/auth/signin/page.tsx",
+      "src/app/auth/signup/page.tsx",
+      "src/app/apply/page.tsx",
+      "src/app/apply/takedown/page.tsx",
+    ]) {
       expect(read(f)).toContain("<h1>");
     }
     const css = read("src/app/globals.css");

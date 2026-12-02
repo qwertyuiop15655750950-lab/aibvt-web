@@ -13,7 +13,13 @@ export type AnnouncementItem = {
 
 // 公告 tabs（2026-11-10）：新闻公告 / 最新政策合成一个区块，标题行两个词都可点击切换。
 // 默认显示新闻公告；激活态墨色加粗 + 红色下划线，未激活态灰色。
-export default function AnnouncementTabs({ news, policy }: { news: AnnouncementItem[]; policy: AnnouncementItem[] }) {
+export default function AnnouncementTabs({
+  news,
+  policy,
+}: {
+  news: AnnouncementItem[];
+  policy: AnnouncementItem[];
+}) {
   const [tab, setTab] = useState<"news" | "policy">("news");
   // WAI-ARIA Tabs 模式：左右方向键在两个 tab 间切换并移焦点（2026-11-17 审查建议）。
   const onTabKeyDown = (e: React.KeyboardEvent) => {
@@ -68,8 +74,10 @@ export default function AnnouncementTabs({ news, policy }: { news: AnnouncementI
           {items.map((a) => {
             const catName = a.category?.name ?? "公告";
             // 标签字色（2026-11-10 用户定）：新闻公告黑色，最新政策红色（含书院灰色不变）。
-            const tagCls = catName === "新闻公告" ? " black" : catName.includes("书院") ? " gray" : "";
-            const src = a.source && a.source !== "待发布" ? `来源：${a.source}` : formatDate(a.publishedAt);
+            const tagCls =
+              catName === "新闻公告" ? " black" : catName.includes("书院") ? " gray" : "";
+            const src =
+              a.source && a.source !== "待发布" ? `来源：${a.source}` : formatDate(a.publishedAt);
             return (
               <Link key={a.id} className="notice" href={`/announcements/${a.id}`}>
                 <span className={`tag${tagCls}`}>{catName}</span>

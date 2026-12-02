@@ -25,25 +25,34 @@ describe.skipIf(!hasSources)("Task 11 seed reconciliation (依赖 docs/influence
     expect(total).toBe(110);
   });
   test("no cross-track duplicate name+platform", () => {
-    const all = tracks.flatMap((t) => parseInfluencerMarkdown(readFileSync(path.join(docs, t.file), "utf-8"), t.track));
+    const all = tracks.flatMap((t) =>
+      parseInfluencerMarkdown(readFileSync(path.join(docs, t.file), "utf-8"), t.track),
+    );
     const report = reconcileSeed(all);
     expect(report.duplicates).toHaveLength(0);
     expect(report.total).toBe(110);
   });
   test("rows without public follower source are not imported", () => {
-    const all = tracks.flatMap((t) => parseInfluencerMarkdown(readFileSync(path.join(docs, t.file), "utf-8"), t.track));
+    const all = tracks.flatMap((t) =>
+      parseInfluencerMarkdown(readFileSync(path.join(docs, t.file), "utf-8"), t.track),
+    );
     const report = reconcileSeed(all);
     expect(report.skippedNoFollower).toHaveLength(0);
     expect(report.imported).toBe(110);
   });
   test("direct-link classification: 12 direct, 98 need review", () => {
-    const all = tracks.flatMap((t) => parseInfluencerMarkdown(readFileSync(path.join(docs, t.file), "utf-8"), t.track));
+    const all = tracks.flatMap((t) =>
+      parseInfluencerMarkdown(readFileSync(path.join(docs, t.file), "utf-8"), t.track),
+    );
     const report = reconcileSeed(all);
     expect(report.direct).toBe(12);
     expect(report.needsReview).toBe(98);
   });
   test("city 未公开/未查到 becomes null", () => {
-    const rows = parseInfluencerMarkdown(readFileSync(path.join(docs, "influencers-v2-meiye.md"), "utf-8"), "meiye");
+    const rows = parseInfluencerMarkdown(
+      readFileSync(path.join(docs, "influencers-v2-meiye.md"), "utf-8"),
+      "meiye",
+    );
     const noCity = rows.filter((r) => r.city === null);
     expect(noCity.length).toBeGreaterThan(0);
     expect(rows.every((r) => r.city === null || !r.city.includes("未公开"))).toBe(true);
@@ -60,6 +69,8 @@ describe("Task 11 seed reconciliation (纯函数)", () => {
     expect(isDirectWorkLink(null)).toBe(false);
   });
   test("seed is idempotent by name+platform+track (upsert key in seed.ts)", () => {
-    expect(readFileSync(path.join(path.resolve(__dirname, ".."), "prisma/seed.ts"), "utf-8")).toContain("upsert");
+    expect(
+      readFileSync(path.join(path.resolve(__dirname, ".."), "prisma/seed.ts"), "utf-8"),
+    ).toContain("upsert");
   });
 });

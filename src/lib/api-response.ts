@@ -36,9 +36,14 @@ export function jsonResponse<T>(body: ApiResponse<T>, status = 200): Response {
     if (typeof value !== "string") return value;
     if (/^(?:idCardNo|maskedIdCard)$/i.test(field)) return maskStoredIdCard(value);
     // 不改签名校验依赖的 token/哈希、下载地址、资源标识和时间戳。
-    return /(?:^id$|Id$|Ids$|ISO$|At$|url$|hash$|token$|^path$|^key$)/i.test(field) ? value : redactIdCards(value);
+    return /(?:^id$|Id$|Ids$|ISO$|At$|url$|hash$|token$|^path$|^key$)/i.test(field)
+      ? value
+      : redactIdCards(value);
   });
-  return new Response(json, { status, headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store" } });
+  return new Response(json, {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store" },
+  });
 }
 
 export function publicJson<T>(body: ApiResponse<T>): Response {

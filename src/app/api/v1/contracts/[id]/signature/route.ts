@@ -10,11 +10,16 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!actor) return new Response(null, { status: 401 });
   const { id } = await params;
   const row = await db.creatorContract.findFirst({
-    where: { id, ...(roleAllowed(actor.role, "admin") ? {} : { userId: actor.id }) }, select: { signatureUrl: true },
+    where: { id, ...(roleAllowed(actor.role, "admin") ? {} : { userId: actor.id }) },
+    select: { signatureUrl: true },
   });
   const image = row?.signatureUrl ? await readSignature(row.signatureUrl) : null;
   if (!image) return new Response(null, { status: 404 });
   return new Response(new Uint8Array(image), {
-    headers: { "Content-Type": "image/png", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" },
+    headers: {
+      "Content-Type": "image/png",
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
   });
 }

@@ -4,9 +4,21 @@ import path from "node:path";
 // Only an explicitly supplied test database enables suites that write to PostgreSQL.
 const databaseEnabled = Boolean(process.env.DATABASE_URL?.trim());
 const databaseSuites = [
-  "announcements", "api-business", "creator-contracts", "import-purge", "import-real-data", "integration",
-  "merchant-recruits", "public-api", "sms", "t4-sync", "uploads", "verification",
-  "verification-cleanup", "verification-crypto", "workbenches-db",
+  "announcements",
+  "api-business",
+  "creator-contracts",
+  "import-purge",
+  "import-real-data",
+  "integration",
+  "merchant-recruits",
+  "public-api",
+  "sms",
+  "t4-sync",
+  "uploads",
+  "verification",
+  "verification-cleanup",
+  "verification-crypto",
+  "workbenches-db",
 ].map((name) => `tests/${name}.test.ts`);
 
 export default defineConfig({

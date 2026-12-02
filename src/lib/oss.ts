@@ -10,7 +10,13 @@ function env(name: string): string {
 
 /** 只有密钥、区域、两个桶都齐了才启用 OSS。 */
 export function ossEnabled(): boolean {
-  return Boolean(env("OSS_ACCESS_KEY_ID") && env("OSS_ACCESS_KEY_SECRET") && env("OSS_REGION") && env("OSS_PUBLIC_BUCKET") && env("OSS_PRIVATE_BUCKET"));
+  return Boolean(
+    env("OSS_ACCESS_KEY_ID") &&
+      env("OSS_ACCESS_KEY_SECRET") &&
+      env("OSS_REGION") &&
+      env("OSS_PUBLIC_BUCKET") &&
+      env("OSS_PRIVATE_BUCKET"),
+  );
 }
 
 export function bucketName(kind: BucketKind): string {
@@ -42,12 +48,27 @@ function clientFor(kind: BucketKind): OSS {
   return client;
 }
 
-export async function putObject(kind: BucketKind, key: string, body: Buffer, contentType: string): Promise<void> {
-  await clientFor(kind).put(key, body, { mime: contentType, headers: { "Content-Type": contentType } });
+export async function putObject(
+  kind: BucketKind,
+  key: string,
+  body: Buffer,
+  contentType: string,
+): Promise<void> {
+  await clientFor(kind).put(key, body, {
+    mime: contentType,
+    headers: { "Content-Type": contentType },
+  });
 }
 
-export async function putPrivateVideo(key: string, file: string, contentType: string): Promise<void> {
-  await clientFor("private").put(key, file, { mime: contentType, headers: { "Content-Type": contentType, "x-oss-object-acl": "private" } });
+export async function putPrivateVideo(
+  key: string,
+  file: string,
+  contentType: string,
+): Promise<void> {
+  await clientFor("private").put(key, file, {
+    mime: contentType,
+    headers: { "Content-Type": contentType, "x-oss-object-acl": "private" },
+  });
 }
 
 export async function privateVideoUrl(key: string): Promise<string> {

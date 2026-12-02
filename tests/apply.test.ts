@@ -9,12 +9,33 @@ const read = (p: string) => readFileSync(path.join(root, p), "utf-8");
 describe("Task 8 application form & takedown", () => {
   // 2026-11-12 起申请表新增必选达人标签，完整提交须带 tags（标签规则本身见 influencer-tags.test.ts）。
   test("contact is required", () => {
-    expect(validateApplication({ city: "无锡", track: "meiye", contact: "", tags: ["note"] }).ok).toBe(false);
-    expect(validateApplication({ city: "无锡", track: "meiye", contact: "13800000000", tags: ["note"] }).ok).toBe(true);
+    expect(
+      validateApplication({ city: "无锡", track: "meiye", contact: "", tags: ["note"] }).ok,
+    ).toBe(false);
+    expect(
+      validateApplication({ city: "无锡", track: "meiye", contact: "13800000000", tags: ["note"] })
+        .ok,
+    ).toBe(true);
   });
   test("email optional but must be valid when given", () => {
-    expect(validateApplication({ city: "无锡", track: "meiye", contact: "13800000000", email: "bad", tags: ["note"] }).ok).toBe(false);
-    expect(validateApplication({ city: "无锡", track: "meiye", contact: "13800000000", email: "a@b.com", tags: ["note"] }).ok).toBe(true);
+    expect(
+      validateApplication({
+        city: "无锡",
+        track: "meiye",
+        contact: "13800000000",
+        email: "bad",
+        tags: ["note"],
+      }).ok,
+    ).toBe(false);
+    expect(
+      validateApplication({
+        city: "无锡",
+        track: "meiye",
+        contact: "13800000000",
+        email: "a@b.com",
+        tags: ["note"],
+      }).ok,
+    ).toBe(true);
   });
   test("rate limit: max 3 submissions per email per hour", () => {
     const now = Date.now();

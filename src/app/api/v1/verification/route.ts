@@ -6,14 +6,32 @@ import { activeApiUser } from "@/lib/api-user";
 import { deleteVerificationFile, readVerificationFile, sniffImageExt } from "@/lib/uploads";
 
 export const dynamic = "force-dynamic";
-const schema = z.object({
-  memberType: z.enum(["creator", "merchant", "agent"]),
-  realName: z.string().trim().min(1).max(100), phone: z.string().trim().regex(/^1\d{10}$/),
-  idCardNo: z.string().trim().regex(/^\d{17}[\dXx]$/),
-  school: z.string().trim().max(200).optional(), studentId: z.string().trim().max(100).optional(),
-  businessName: z.string().trim().max(200).optional(), businessLicenseNo: z.string().trim().max(100).optional(),
-  files: z.object({ license: z.string().optional(), studentCard: z.string().optional(), idFront: z.string().optional(), idBack: z.string().optional() }).strict(),
-}).strict();
+const schema = z
+  .object({
+    memberType: z.enum(["creator", "merchant", "agent"]),
+    realName: z.string().trim().min(1).max(100),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^1\d{10}$/),
+    idCardNo: z
+      .string()
+      .trim()
+      .regex(/^\d{17}[\dXx]$/),
+    school: z.string().trim().max(200).optional(),
+    studentId: z.string().trim().max(100).optional(),
+    businessName: z.string().trim().max(200).optional(),
+    businessLicenseNo: z.string().trim().max(100).optional(),
+    files: z
+      .object({
+        license: z.string().optional(),
+        studentCard: z.string().optional(),
+        idFront: z.string().optional(),
+        idBack: z.string().optional(),
+      })
+      .strict(),
+  })
+  .strict();
 
 export async function POST(req: Request) {
   const user = await activeApiUser(req);
@@ -21,7 +39,10 @@ export async function POST(req: Request) {
     return jsonResponse(fail("操作过于频繁，请稍后再试", ApiErrorCode.RATE_LIMITED), 429);
   }
   if (!user) return jsonResponse(fail("未登录", ApiErrorCode.UNAUTHORIZED), 401);
-  if (process.env.NODE_ENV === "production" && (!process.env.ID_CARD_ENCRYPTION_KEY || !process.env.ID_CARD_HASH_SALT)) {
+  if (
+    process.env.NODE_ENV === "production" &&
+    (!process.env.ID_CARD_ENCRYPTION_KEY || !process.env.ID_CARD_HASH_SALT)
+  ) {
     return jsonResponse(fail("实名服务未配置", ApiErrorCode.INTERNAL), 500);
   }
   const parsed = schema.safeParse(await req.json().catch(() => null));
@@ -39,11 +60,19 @@ export async function POST(req: Request) {
     }
     const contents = await readVerificationFile(rel);
     const ext = contents && sniffImageExt(contents);
-    if (!contents || !ext) return jsonResponse(fail("证件文件不存在或格式无效", ApiErrorCode.BAD_REQUEST), 400);
-    uploads[key] = new File([new Uint8Array(contents)], name, { type: ext === "jpg" ? "image/jpeg" : `image/${ext}` });
+    if (!contents || !ext)
+      return jsonResponse(fail("证件文件不存在或格式无效", ApiErrorCode.BAD_REQUEST), 400);
+    uploads[key] = new File([new Uint8Array(contents)], name, {
+      type: ext === "jpg" ? "image/jpeg" : `image/${ext}`,
+    });
   }
   const result = await submitVerification(user.id, memberType, fields, uploads);
-  if (!result.ok) return jsonResponse(fail(result.error ?? "提交失败", ApiErrorCode.BAD_REQUEST), 400);
-  await Promise.all(Object.values(files).filter((p): p is string => !!p).map(deleteVerificationFile));
+  if (!result.ok)
+    return jsonResponse(fail(result.error ?? "提交失败", ApiErrorCode.BAD_REQUEST), 400);
+  await Promise.all(
+    Object.values(files)
+      .filter((p): p is string => !!p)
+      .map(deleteVerificationFile),
+  );
   return jsonResponse(ok({ status: "pending" }, "提交成功"));
 }

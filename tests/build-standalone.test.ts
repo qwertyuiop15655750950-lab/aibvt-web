@@ -20,7 +20,15 @@ describe("Task 1 scaffold", () => {
     const src = read("src/app/layout.tsx");
     expect(src).toContain("本站非小红书官方网站，与小红书官方无关。");
     const nav = read("src/components/site-nav.tsx");
-    for (const href of ["/announcements", "/courses", "/creators", "/influencers", "/jobs", "/recruits", "/apply"]) {
+    for (const href of [
+      "/announcements",
+      "/courses",
+      "/creators",
+      "/influencers",
+      "/jobs",
+      "/recruits",
+      "/apply",
+    ]) {
       expect(nav).toContain(href);
     }
   });

@@ -28,17 +28,26 @@ export default async function VerifyPendingPage({
   const session = await auth();
   const userId = (session?.user as { id?: string } | undefined)?.id;
   const user = userId
-    ? await db.user.findUnique({ where: { id: userId }, include: { verification: true } }).catch((e) => { console.error("[verify-pending] user query failed", e); return null; })
+    ? await db.user
+        .findUnique({ where: { id: userId }, include: { verification: true } })
+        .catch((e) => {
+          console.error("[verify-pending] user query failed", e);
+          return null;
+        })
     : null;
   const verification = user?.verification ?? null;
-  const memberType = (verification?.memberType ?? (user?.memberType === "student" ? null : user?.memberType) ?? null) as "merchant" | "creator" | null;
+  const memberType = (verification?.memberType ??
+    (user?.memberType === "student" ? null : user?.memberType) ??
+    null) as "merchant" | "creator" | null;
 
   return (
     <div className="wrap">
       <div className="form-card" style={{ maxWidth: 460, margin: "40px auto 0" }}>
         <h2>核实进度</h2>
         {params.ok === "1" && (
-          <p style={{ marginTop: 12, fontSize: 14, color: "var(--red)", fontWeight: 600 }}>资料已重新提交，正在等待人工核实。</p>
+          <p style={{ marginTop: 12, fontSize: 14, color: "var(--red)", fontWeight: 600 }}>
+            资料已重新提交，正在等待人工核实。
+          </p>
         )}
         {!user || !verification ? (
           <>
@@ -48,11 +57,15 @@ export default async function VerifyPendingPage({
             </p>
             {!user ? (
               <p style={{ marginTop: 16, fontSize: 14 }}>
-                <Link href="/auth/signin" style={{ color: "var(--red)", fontWeight: 600 }}>去登录查看进度 →</Link>
+                <Link href="/auth/signin" style={{ color: "var(--red)", fontWeight: 600 }}>
+                  去登录查看进度 →
+                </Link>
               </p>
             ) : (
               <p style={{ marginTop: 16, fontSize: 14 }}>
-                <Link href="/auth/signup" style={{ color: "var(--red)", fontWeight: 600 }}>去提交实名核实 →</Link>
+                <Link href="/auth/signup" style={{ color: "var(--red)", fontWeight: 600 }}>
+                  去提交实名核实 →
+                </Link>
               </p>
             )}
           </>
@@ -63,13 +76,25 @@ export default async function VerifyPendingPage({
               {memberType ? `（${TYPE_LABEL[memberType]}）` : ""}
             </p>
             {verification.status === "pending" && (
-              <p className="fc-sub">正在人工核实，一般 1–3 个工作日内完成。如资料有变，可在下方重新提交。</p>
+              <p className="fc-sub">
+                正在人工核实，一般 1–3 个工作日内完成。如资料有变，可在下方重新提交。
+              </p>
             )}
             {verification.status === "approved" && (
-              <p className="fc-sub">核实已通过，可使用商家 / 达人功能。如资料有变，可在下方重新提交。</p>
+              <p className="fc-sub">
+                核实已通过，可使用商家 / 达人功能。如资料有变，可在下方重新提交。
+              </p>
             )}
             {verification.note && (
-              <p style={{ marginTop: 12, fontSize: 14, background: "var(--red-light, #fff1f3)", borderRadius: 12, padding: "10px 12px" }}>
+              <p
+                style={{
+                  marginTop: 12,
+                  fontSize: 14,
+                  background: "var(--red-light, #fff1f3)",
+                  borderRadius: 12,
+                  padding: "10px 12px",
+                }}
+              >
                 审核备注：{redactIdCards(verification.note)}
               </p>
             )}
@@ -85,7 +110,9 @@ export default async function VerifyPendingPage({
           </>
         )}
         <p style={{ marginTop: 16, fontSize: 14 }}>
-          <Link href="/" style={{ color: "var(--red)", fontWeight: 600 }}>返回首页</Link>
+          <Link href="/" style={{ color: "var(--red)", fontWeight: 600 }}>
+            返回首页
+          </Link>
         </p>
       </div>
     </div>

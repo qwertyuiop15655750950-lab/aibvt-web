@@ -34,7 +34,12 @@ export default function PageHero({
         <picture>
           {/* 移动端贴纸隐藏：用空源命中 picture，避免仍下载原图（2026-11-17 审查建议） */}
           <source media="(max-width: 760px)" srcSet="data:," />
-          <img className="page-hero-sticker" src={sticker.src} alt={sticker.alt ?? ""} aria-hidden="true" />
+          <img
+            className="page-hero-sticker"
+            src={sticker.src}
+            alt={sticker.alt ?? ""}
+            aria-hidden="true"
+          />
         </picture>
       ) : null}
     </div>

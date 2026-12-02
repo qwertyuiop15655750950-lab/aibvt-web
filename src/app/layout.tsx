@@ -45,8 +45,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span>www.aibvt.com</span>
               <span>达人数据为公开榜单快照，卡片链接为来源页</span>
             </div>
-            <p className="sr-only">关于本站：红薯商书院，小红书，本地生活，达人，大学生，培训课程，公告，爆文笔记，招聘，招募</p>
-            <p className="mt-4 text-[13px] text-neutral-500">本站非小红书官方网站，与小红书官方无关。</p>
+            <p className="sr-only">
+              关于本站：红薯商书院，小红书，本地生活，达人，大学生，培训课程，公告，爆文笔记，招聘，招募
+            </p>
+            <p className="mt-4 text-[13px] text-neutral-500">
+              本站非小红书官方网站，与小红书官方无关。
+            </p>
             <p className="text-[13px] text-neutral-500">© 2026 红薯商书院 · 内容转载请注明来源</p>
           </div>
         </footer>

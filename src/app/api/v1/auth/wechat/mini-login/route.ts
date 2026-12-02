@@ -16,12 +16,24 @@ export async function POST(req: Request) {
     const session = await exchangeLoginCode(loginCode);
     const accessToken = await getWechatAccessToken();
     const phone = (await exchangePhoneCode(phoneCode, accessToken)).purePhoneNumber.trim();
-    if (!/^1\d{10}$/.test(phone)) return jsonResponse(fail("未获取到有效手机号，请使用短信登录"), 400);
-    const user = await mergeWechatAccount({ openid: session.openid, unionid: session.unionid, phone });
-    if (user.status !== "active") return jsonResponse(fail("账号已停用", ApiErrorCode.FORBIDDEN), 403);
-    const token = signJwt({ sub: user.id, role: user.role, phone: user.phone ?? undefined }, secret);
+    if (!/^1\d{10}$/.test(phone))
+      return jsonResponse(fail("未获取到有效手机号，请使用短信登录"), 400);
+    const user = await mergeWechatAccount({
+      openid: session.openid,
+      unionid: session.unionid,
+      phone,
+    });
+    if (user.status !== "active")
+      return jsonResponse(fail("账号已停用", ApiErrorCode.FORBIDDEN), 403);
+    const token = signJwt(
+      { sub: user.id, role: user.role, phone: user.phone ?? undefined },
+      secret,
+    );
     return jsonResponse(ok({ token, user: sessionUser(user) }));
   } catch (e) {
-    return jsonResponse(fail(e instanceof WechatAccountConflict ? e.message : "微信登录失败，请重试或使用短信登录"), 400);
+    return jsonResponse(
+      fail(e instanceof WechatAccountConflict ? e.message : "微信登录失败，请重试或使用短信登录"),
+      400,
+    );
   }
 }

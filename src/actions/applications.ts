@@ -38,9 +38,14 @@ export async function submitApplication(formData: FormData) {
   if (data.email) data.email = normalizeEmail(data.email);
   const v = validateApplication(data);
   if (!v.ok) throw new Error(v.errors.join("；"));
-  if (data.recruitId && !validApplicationContact(data.contact)) throw new Error("请填写有效的手机号、微信号或邮箱");
+  if (data.recruitId && !validApplicationContact(data.contact))
+    throw new Error("请填写有效的手机号、微信号或邮箱");
   const user = await currentUser().catch(() => null);
-  const result = await submitCreatorApplication({ ...data, track: data.track as never, userId: (user as { id?: string } | null)?.id ?? null });
+  const result = await submitCreatorApplication({
+    ...data,
+    track: data.track as never,
+    userId: (user as { id?: string } | null)?.id ?? null,
+  });
   if (result.error === "closed") throw new Error("招募不存在、已关闭或已招满");
   if (result.error === "rate") throw new Error("1 小时内最多提交 3 次，请稍后再试");
   if (result.error === "identity") redirect("/my-contracts");

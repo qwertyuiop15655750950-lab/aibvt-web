@@ -18,6 +18,9 @@ export async function POST(req: Request) {
     await db.user.update({ where: { id: ctx.id }, data: { avatarUrl: url } });
     return jsonResponse(ok({ url }));
   } catch (e) {
-    return jsonResponse(fail(e instanceof Error ? e.message : "上传失败", ApiErrorCode.BAD_REQUEST), 400);
+    return jsonResponse(
+      fail(e instanceof Error ? e.message : "上传失败", ApiErrorCode.BAD_REQUEST),
+      400,
+    );
   }
 }

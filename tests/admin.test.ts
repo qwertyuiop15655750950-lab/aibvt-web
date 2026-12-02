@@ -33,15 +33,27 @@ describe("Task 10 admin", () => {
   test("admin review action requires note on reject (source check)", () => {
     expect(read("src/actions/admin.ts")).toContain("reviewApplication");
   });
-  test("isSample checkbox uses === \"on\" (P0-3)", () => {
+  test('isSample checkbox uses === "on" (P0-3)', () => {
     expect(read("src/actions/admin.ts")).toContain('=== "on"');
     expect(read("src/actions/admin.ts")).not.toContain('!== "false"');
   });
   test("all 5 content types have create/update actions (P0-4)", () => {
     const src = read("src/actions/admin.ts");
-    for (const fn of ["createCourse", "createCreator", "createInfluencer", "createJob", "createRecruit",
-      "updateAnnouncement", "updateCourse", "updateCreator", "updateInfluencer", "updateJob", "updateRecruit",
-      "deleteContent", "replaceSampleId"]) {
+    for (const fn of [
+      "createCourse",
+      "createCreator",
+      "createInfluencer",
+      "createJob",
+      "createRecruit",
+      "updateAnnouncement",
+      "updateCourse",
+      "updateCreator",
+      "updateInfluencer",
+      "updateJob",
+      "updateRecruit",
+      "deleteContent",
+      "replaceSampleId",
+    ]) {
       expect(src).toContain(fn);
     }
   });
@@ -59,7 +71,7 @@ describe("Task 10 admin", () => {
   });
   test("requireRole checks DB status and latest role (P1-8)", () => {
     const src = read("src/lib/auth.ts");
-    expect(src).toContain('findUnique({ where: { id: userId } })');
+    expect(src).toContain("findUnique({ where: { id: userId } })");
     expect(src).toContain('status !== "active"');
   });
   test("takedown todo page reads takedown.request audit logs (P1-12)", () => {

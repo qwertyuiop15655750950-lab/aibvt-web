@@ -57,15 +57,30 @@ describe("数据库与视图", () => {
   test("schema：CreatorTag 枚举 + Influencer/Application 字段", () => {
     const schema = read("prisma/schema.prisma");
     expect(schema).toContain("enum CreatorTag");
-    const inf = schema.slice(schema.indexOf("model Influencer"), schema.indexOf("model Influencer") + 800);
+    const inf = schema.slice(
+      schema.indexOf("model Influencer"),
+      schema.indexOf("model Influencer") + 800,
+    );
     expect(inf).toContain("tags");
     expect(inf).toContain("CreatorTag[]");
     expect(inf).toContain("amateur");
-    const app = schema.slice(schema.indexOf("model Application"), schema.indexOf("model Application") + 800);
+    const app = schema.slice(
+      schema.indexOf("model Application"),
+      schema.indexOf("model Application") + 800,
+    );
     expect(app).toContain("CreatorTag[]");
   });
   test("influencerCardView 透传 tags，无 tags 时为空数组", () => {
-    const base = { name: "A", platform: "douyin", track: "meiye", city: null, followerText: null, workTitle: null, workUrl: null, isDirectLink: false };
+    const base = {
+      name: "A",
+      platform: "douyin",
+      track: "meiye",
+      city: null,
+      followerText: null,
+      workTitle: null,
+      workUrl: null,
+      isDirectLink: false,
+    };
     expect(influencerCardView({ ...base, tags: ["camera"] }).tags).toEqual(["camera"]);
     expect(influencerCardView(base).tags).toEqual([]);
   });
@@ -73,9 +88,21 @@ describe("数据库与视图", () => {
 
 describe("卡片三色圆点", () => {
   test("有标签亮色、无标签灰色，顺序 直/镜/笔", () => {
-    const html = renderToStaticMarkup(createElement(TalentCard, {
-      t: { name: "测试达人", platform: "xiaohongshu", track: "meiye", city: null, fansDisplay: "10万", workTitle: null, hasSource: false, sourceUrl: null, tags: ["note", "live"] },
-    }));
+    const html = renderToStaticMarkup(
+      createElement(TalentCard, {
+        t: {
+          name: "测试达人",
+          platform: "xiaohongshu",
+          track: "meiye",
+          city: null,
+          fansDisplay: "10万",
+          workTitle: null,
+          hasSource: false,
+          sourceUrl: null,
+          tags: ["note", "live"],
+        },
+      }),
+    );
     expect(html).toContain("tag-dot live on");
     expect(html).toContain("tag-dot camera off");
     expect(html).toContain("tag-dot note on");

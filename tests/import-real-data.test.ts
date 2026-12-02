@@ -10,9 +10,25 @@ const tag = `import-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const data = {
   influencers: [{ id: tag, name: tag, platform: "douyin", track: "meiye", amateur: false }],
   hotNotes: [{ id: tag, title: tag, creatorName: tag, platform: "douyin", track: "meiye" }],
-  announcements: [{ id: tag, title: tag, summary: tag, body: tag, source: "real", sourceUrl: "", publishedAt: "2026-01-01T00:00:00Z", tags: [], audience: [] }],
-  jobs: [{ id: tag, title: tag, category: "yunying", headcount: 1, requirements: tag, applyMethod: tag }],
-  recruits: [{ id: tag, title: tag, city: tag, place: tag, eventAt: "2026-01-01T00:00:00Z", content: tag }],
+  announcements: [
+    {
+      id: tag,
+      title: tag,
+      summary: tag,
+      body: tag,
+      source: "real",
+      sourceUrl: "",
+      publishedAt: "2026-01-01T00:00:00Z",
+      tags: [],
+      audience: [],
+    },
+  ],
+  jobs: [
+    { id: tag, title: tag, category: "yunying", headcount: 1, requirements: tag, applyMethod: tag },
+  ],
+  recruits: [
+    { id: tag, title: tag, city: tag, place: tag, eventAt: "2026-01-01T00:00:00Z", content: tag },
+  ],
 };
 
 afterAll(async () => {
@@ -35,7 +51,9 @@ test("五类数据重复导入不重复且标记真实来源", async () => {
 });
 
 test("错误输入在任何删除前拒绝", async () => {
-  await expect(importRealData({ influencers: [{ ...data.influencers[0], amateur: "false" }] }, true)).rejects.toThrow();
+  await expect(
+    importRealData({ influencers: [{ ...data.influencers[0], amateur: "false" }] }, true),
+  ).rejects.toThrow();
   expect(await db.influencer.count({ where: { id: tag } })).toBe(1);
 });
 
@@ -44,8 +62,14 @@ test("CLI 读取 JSON 并执行重复导入", () => {
   try {
     const file = join(dir, "data.json");
     writeFileSync(file, JSON.stringify(data));
-    const result = spawnSync(process.execPath, ["node_modules/tsx/dist/cli.mjs", "scripts/import-real-data.ts", file], { encoding: "utf8" });
+    const result = spawnSync(
+      process.execPath,
+      ["node_modules/tsx/dist/cli.mjs", "scripts/import-real-data.ts", file],
+      { encoding: "utf8" },
+    );
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toContain("influencers");
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

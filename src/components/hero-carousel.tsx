@@ -33,8 +33,18 @@ export default function HeroCarousel({ slides }: { slides: HeroSlide[] }) {
       onBlur={() => setPaused(false)}
     >
       {slides.map((s, i) => (
-        <div key={s.imageUrl} className={`hc-slide${i === index ? " active" : ""}`} aria-hidden={i !== index}>
-          <Image src={s.imageUrl} alt={s.alt || "首页轮播图"} fill sizes="(max-width: 760px) 100vw, 430px" priority={i === 0} />
+        <div
+          key={s.imageUrl}
+          className={`hc-slide${i === index ? " active" : ""}`}
+          aria-hidden={i !== index}
+        >
+          <Image
+            src={s.imageUrl}
+            alt={s.alt || "首页轮播图"}
+            fill
+            sizes="(max-width: 760px) 100vw, 430px"
+            priority={i === 0}
+          />
         </div>
       ))}
       {count > 1 && (

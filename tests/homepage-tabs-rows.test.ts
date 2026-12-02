@@ -16,13 +16,31 @@ import { getHomeSections } from "../src/lib/home";
 const root = path.resolve(__dirname, "..");
 const read = (p: string) => readFileSync(path.join(root, p), "utf-8");
 
-type Ann = { id: string; title: string; source: string; publishedAt: Date; category?: { name: string } | null };
+type Ann = {
+  id: string;
+  title: string;
+  source: string;
+  publishedAt: Date;
+  category?: { name: string } | null;
+};
 
 const news: Ann[] = [
-  { id: "n1", title: "新闻标题甲", source: "小红书官方", publishedAt: new Date("2026-11-09T10:00:00+08:00"), category: { name: "新闻公告" } },
+  {
+    id: "n1",
+    title: "新闻标题甲",
+    source: "小红书官方",
+    publishedAt: new Date("2026-11-09T10:00:00+08:00"),
+    category: { name: "新闻公告" },
+  },
 ];
 const policy: Ann[] = [
-  { id: "p1", title: "政策标题乙", source: "小红书官方", publishedAt: new Date("2026-11-08T10:00:00+08:00"), category: { name: "最新政策" } },
+  {
+    id: "p1",
+    title: "政策标题乙",
+    source: "小红书官方",
+    publishedAt: new Date("2026-11-08T10:00:00+08:00"),
+    category: { name: "最新政策" },
+  },
 ];
 
 describe("Task 1: announcement tabs", () => {
@@ -62,26 +80,46 @@ describe("公告分类标签颜色（2026-11-10 用户定）：新闻公告字�
   test("新闻公告标签带 black，CSS 为墨色", () => {
     const html = renderToStaticMarkup(
       createElement(AnnouncementTabs, {
-        news: [{ id: "n1", title: "新闻标题甲", source: "小红书官方", publishedAt: new Date("2026-11-09T10:00:00+08:00"), category: { name: "新闻公告" } }],
+        news: [
+          {
+            id: "n1",
+            title: "新闻标题甲",
+            source: "小红书官方",
+            publishedAt: new Date("2026-11-09T10:00:00+08:00"),
+            category: { name: "新闻公告" },
+          },
+        ],
         policy: [],
-      })
+      }),
     );
     expect(html).toContain('class="tag black">新闻公告');
     const css = read("src/app/globals.css");
     expect(css).toContain(".tag.black");
-    expect(css.slice(css.indexOf(".tag.black"), css.indexOf(".tag.black") + 40)).toContain("color:var(--ink)");
+    expect(css.slice(css.indexOf(".tag.black"), css.indexOf(".tag.black") + 40)).toContain(
+      "color:var(--ink)",
+    );
   });
   test("最新政策标签默认红色，不带 black", () => {
     const html = renderToStaticMarkup(
       createElement(AnnouncementTabs, {
-        news: [{ id: "p1", title: "政策标题乙", source: "小红书官方", publishedAt: new Date("2026-11-08T10:00:00+08:00"), category: { name: "最新政策" } }],
+        news: [
+          {
+            id: "p1",
+            title: "政策标题乙",
+            source: "小红书官方",
+            publishedAt: new Date("2026-11-08T10:00:00+08:00"),
+            category: { name: "最新政策" },
+          },
+        ],
         policy: [],
-      })
+      }),
     );
     expect(html).toContain('class="tag">最新政策');
     expect(html).not.toContain("tag black");
     const css = read("src/app/globals.css");
-    expect(css.slice(css.indexOf(".tag{"), css.indexOf(".tag{") + 120)).toContain("color:var(--red-dark)"); // 2026-11-17 审查修复：小字红加深 --red-dark 达 AA（原 var(--red)）
+    expect(css.slice(css.indexOf(".tag{"), css.indexOf(".tag{") + 120)).toContain(
+      "color:var(--red-dark)",
+    ); // 2026-11-17 审查修复：小字红加深 --red-dark 达 AA（原 var(--red)）
   });
   test("公告中心列表页用同一规则", () => {
     const src = read("src/app/announcements/page.tsx");
@@ -107,8 +145,18 @@ describe("Task 3: jobs and recruits take 6, seed fills to 6 each", () => {
       announcement: { findMany: async () => [] },
       category: { findMany: async () => [] },
       influencer: { findMany: async () => [], count: async () => 0, groupBy: async () => [] },
-      job: { findMany: async (args: Record<string, unknown>) => { calls.push({ kind: "job", args }); return []; } },
-      recruit: { findMany: async (args: Record<string, unknown>) => { calls.push({ kind: "recruit", args }); return []; } },
+      job: {
+        findMany: async (args: Record<string, unknown>) => {
+          calls.push({ kind: "job", args });
+          return [];
+        },
+      },
+      recruit: {
+        findMany: async (args: Record<string, unknown>) => {
+          calls.push({ kind: "recruit", args });
+          return [];
+        },
+      },
     };
     await getHomeSections(db as never);
     expect(calls.find((c) => c.kind === "job")?.args.take).toBe(6);
@@ -133,7 +181,9 @@ describe("Task 3: jobs and recruits take 6, seed fills to 6 each", () => {
     }
     const recruitBlock = src.slice(src.indexOf("sample-recruit-4"));
     expect(recruitBlock).toContain("isSample: false");
-    const dates = [...src.matchAll(/sample-recruit-[456][\s\S]{0,900}?eventAt: new Date\("([^"]+)"/g)].map((m) => new Date(m[1]));
+    const dates = [
+      ...src.matchAll(/sample-recruit-[456][\s\S]{0,900}?eventAt: new Date\("([^"]+)"/g),
+    ].map((m) => new Date(m[1]));
     expect(dates).toHaveLength(3);
     for (const d of dates) {
       expect(d.getTime()).toBeGreaterThan(new Date("2026-11-10T00:00:00+08:00").getTime());

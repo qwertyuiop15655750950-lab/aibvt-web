@@ -4,7 +4,12 @@ import { db } from "@/lib/db";
 
 // 下架申请：不登录可提交；不公开提交人信息。
 // AuditLog.userId 为外键，访客提交时用占位用户 guest-takedown@aibvt.internal 记账（仅后台可见）。
-export async function requestTakedown(input: { targetType: string; targetId: string; reason: string; contact?: string }) {
+export async function requestTakedown(input: {
+  targetType: string;
+  targetId: string;
+  reason: string;
+  contact?: string;
+}) {
   if (!input.targetType || !input.targetId || !input.reason?.trim()) {
     return { ok: false, error: "请填写下架对象与原因" };
   }
@@ -20,7 +25,12 @@ export async function requestTakedown(input: { targetType: string; targetId: str
   const guest = await db.user.upsert({
     where: { email: "guest-takedown@aibvt.internal" },
     update: {},
-    create: { email: "guest-takedown@aibvt.internal", passwordHash: "!", nickname: "访客下架申请", role: "member" },
+    create: {
+      email: "guest-takedown@aibvt.internal",
+      passwordHash: "!",
+      nickname: "访客下架申请",
+      role: "member",
+    },
   });
   const log = await db.auditLog.create({
     data: {

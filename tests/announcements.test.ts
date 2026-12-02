@@ -16,7 +16,8 @@ vi.mock("@/lib/auth", () => ({
     const { db } = await import("@/lib/db");
     const { roleAllowed } = await import("@/lib/auth-helpers");
     const user = await db.user.findUnique({ where: { id: userId } });
-    if (!user || user.status !== "active" || !roleAllowed(user.role, role)) throw new Error("无权限");
+    if (!user || user.status !== "active" || !roleAllowed(user.role, role))
+      throw new Error("无权限");
     return { id: user.id, role: user.role };
   },
 }));
@@ -53,12 +54,21 @@ function annData(title: string, extra: Record<string, unknown> = {}) {
 
 beforeAll(async () => {
   const admin = await db.user.create({
-    data: { email: `${TAG}-admin@test.local`, passwordHash: "!", nickname: "公告测试管理员", role: "admin" },
+    data: {
+      email: `${TAG}-admin@test.local`,
+      passwordHash: "!",
+      nickname: "公告测试管理员",
+      role: "admin",
+    },
   });
   adminId = admin.id;
-  const annCat = await db.category.create({ data: { name: `${TAG}-公告分类`, scope: "announcement" } });
+  const annCat = await db.category.create({
+    data: { name: `${TAG}-公告分类`, scope: "announcement" },
+  });
   annCatId = annCat.id;
-  const courseCat = await db.category.create({ data: { name: `${TAG}-课程分类`, scope: "course" } });
+  const courseCat = await db.category.create({
+    data: { name: `${TAG}-课程分类`, scope: "course" },
+  });
   courseCatId = courseCat.id;
   // 27 条种子：22 条草稿（21 条无分类 + 1 条挂公告分类）、
   // 2 条含关键词的已发布 + 2 条挂公告分类的已发布 + 1 条已下架。
@@ -92,7 +102,9 @@ describe("listAdminAnnouncements 筛选与分页", () => {
   test("q 按标题模糊匹配，只返回含该词的标题", async () => {
     const r = await listAdminAnnouncements({ q: `${TAG}关键词` });
     expect(r.total).toBe(2);
-    expect(r.items.map((i) => i.title).sort()).toEqual([`${TAG}关键词-甲`, `${TAG}关键词-乙`].sort());
+    expect(r.items.map((i) => i.title).sort()).toEqual(
+      [`${TAG}关键词-甲`, `${TAG}关键词-乙`].sort(),
+    );
   });
 
   test("第 2 页与第 1 页不重叠，筛选后总数与列表一致", async () => {
@@ -168,13 +180,17 @@ describe("create/update 公告接受 categoryId", () => {
 
   test("updateAnnouncement 可改分类、清空分类、不传则不动", async () => {
     sessionHolder.session = { user: { id: adminId } };
-    const row = await db.announcement.create({ data: annData(`${TAG}-待改分类`, { status: "draft" }) });
+    const row = await db.announcement.create({
+      data: annData(`${TAG}-待改分类`, { status: "draft" }),
+    });
     const fd = new FormData();
     fd.set("title", `${TAG}-待改分类`);
     fd.set("sourceUrl", "https://example.com/x");
     fd.set("categoryId", annCatId);
     await updateAnnouncement(row.id, fd);
-    expect((await db.announcement.findUnique({ where: { id: row.id } }))!.categoryId).toBe(annCatId);
+    expect((await db.announcement.findUnique({ where: { id: row.id } }))!.categoryId).toBe(
+      annCatId,
+    );
     const fdClear = new FormData();
     fdClear.set("title", `${TAG}-待改分类`);
     fdClear.set("sourceUrl", "https://example.com/x");
@@ -193,7 +209,10 @@ describe("后台公告页接线", () => {
   test("page.tsx 读 searchParams、渲染筛选表单与分页", async () => {
     const { readFileSync } = await import("node:fs");
     const { default: path } = await import("node:path");
-    const src = readFileSync(path.resolve(__dirname, "../src/app/admin/announcements/page.tsx"), "utf-8");
+    const src = readFileSync(
+      path.resolve(__dirname, "../src/app/admin/announcements/page.tsx"),
+      "utf-8",
+    );
     expect(src).toContain("searchParams");
     expect(src).toContain("listAdminAnnouncements");
     expect(src).toContain("listAnnouncementCategories");

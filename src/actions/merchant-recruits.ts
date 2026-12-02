@@ -42,8 +42,8 @@ function countsOf(d: Partial<MerchantRecruitData>): { need: Counts; got: Counts 
   const need: Counts = {};
   const got: Counts = {};
   for (const k of COUNT_KEYS) {
-    need[`need${k}`] = d[`need${k}` as keyof MerchantRecruitData] as number | undefined ?? 0;
-    got[`got${k}`] = d[`got${k}` as keyof MerchantRecruitData] as number | undefined ?? 0;
+    need[`need${k}`] = (d[`need${k}` as keyof MerchantRecruitData] as number | undefined) ?? 0;
+    got[`got${k}`] = (d[`got${k}` as keyof MerchantRecruitData] as number | undefined) ?? 0;
   }
   return { need, got };
 }
@@ -70,20 +70,31 @@ function parseEventAt(v: Date | string | undefined): Date | null {
 }
 
 /** Gate: active user + memberType merchant + Verification approved (DB, not session claims). */
-async function requireApprovedPublisher(userId: string, kind: "merchant" | "agent"): Promise<{ ok: boolean; error?: string }> {
+async function requireApprovedPublisher(
+  userId: string,
+  kind: "merchant" | "agent",
+): Promise<{ ok: boolean; error?: string }> {
   if (!userId) return { ok: false, error: "无权限" };
-  const user = await db.user.findUnique({ where: { id: userId }, include: { verification: true } }).catch(() => null);
+  const user = await db.user
+    .findUnique({ where: { id: userId }, include: { verification: true } })
+    .catch(() => null);
   if (!user) return { ok: false, error: "用户不存在" };
   if (user.status !== "active") return { ok: false, error: "账号已停用" };
-  if (user.memberType !== kind || (kind === "agent" && user.role !== "agent_admin")) return { ok: false, error: "当前身份不能管理招募" };
+  if (user.memberType !== kind || (kind === "agent" && user.role !== "agent_admin"))
+    return { ok: false, error: "当前身份不能管理招募" };
   if (user.verification?.memberType !== kind || user.verification.status !== "approved") {
     return { ok: false, error: "请先完成实名核实，核实通过后可管理招募" };
   }
   return { ok: true };
 }
 
-function validateCommon(data: Partial<MerchantRecruitData>, opts: { requireTitle: boolean }): string | null {
-  if ([data.title, data.city, data.place, data.content].some((value) => value && hasMoneyClaim(value))) {
+function validateCommon(
+  data: Partial<MerchantRecruitData>,
+  opts: { requireTitle: boolean },
+): string | null {
+  if (
+    [data.title, data.city, data.place, data.content].some((value) => value && hasMoneyClaim(value))
+  ) {
     return "金额仅可填写在招募费用栏";
   }
   if (opts.requireTitle) {
@@ -97,7 +108,12 @@ function validateCommon(data: Partial<MerchantRecruitData>, opts: { requireTitle
   }
   if (data.status !== undefined && !STATUSES.includes(data.status)) return "招募状态不正确";
   if (data.feePerPerson !== undefined && data.feePerPerson !== null) {
-    if (!Number.isInteger(data.feePerPerson) || data.feePerPerson < 0 || data.feePerPerson > 2147483647) return "单人费用不合法";
+    if (
+      !Number.isInteger(data.feePerPerson) ||
+      data.feePerPerson < 0 ||
+      data.feePerPerson > 2147483647
+    )
+      return "单人费用不合法";
   }
   return null;
 }
@@ -144,9 +160,11 @@ export async function createMerchantRecruit(
         ownerId: userId,
       },
     });
-    await db.auditLog.create({
-      data: { userId, action: `recruit.${kind}-create`, targetType: "recruit", targetId: row.id },
-    }).catch(() => undefined);
+    await db.auditLog
+      .create({
+        data: { userId, action: `recruit.${kind}-create`, targetType: "recruit", targetId: row.id },
+      })
+      .catch(() => undefined);
     return { ok: true, id: row.id };
   } catch {
     return { ok: false, error: "创建失败，请重试" };
@@ -211,9 +229,16 @@ export async function updateMerchantRecruit(
         ...(data.status !== undefined ? { status: data.status } : {}),
       },
     });
-    await db.auditLog.create({
-      data: { userId, action: "recruit.merchant-update", targetType: "recruit", targetId: recruitId },
-    }).catch(() => undefined);
+    await db.auditLog
+      .create({
+        data: {
+          userId,
+          action: "recruit.merchant-update",
+          targetType: "recruit",
+          targetId: recruitId,
+        },
+      })
+      .catch(() => undefined);
     return { ok: true };
   } catch {
     return { ok: false, error: "保存失败，请重试" };

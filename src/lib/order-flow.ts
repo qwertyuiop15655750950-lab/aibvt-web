@@ -19,7 +19,7 @@ export async function generateMonthlySettlements(period: string, now = new Date(
   const [year, month] = period.split("-").map(Number);
   const end = new Date(Date.UTC(year, month, 1, -8));
   if (end > now) throw new Error("仅可生成已结束月份的结算单");
-  return db.$transaction(async tx => {
+  return db.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${"settlement:" + period}, 0))`;
     if (await tx.settlement.count({ where: { period } })) return 0;
     const orders = await tx.order.findMany({
@@ -38,10 +38,20 @@ export async function generateMonthlySettlements(period: string, now = new Date(
       students.set(userId, summary);
       platform += order.platformCents;
     }
-    if (platform > maxCents || [...students.values()].some(s => s.totalCents > maxCents)) throw new Error("结算金额超出存储上限");
-    return (await tx.settlement.createMany({ data: [
-      { period, party: "platform", orderCount: orders.length, totalCents: platform },
-      ...[...students].map(([userId, summary]) => ({ period, party: "student" as const, userId, ...summary })),
-    ] })).count;
+    if (platform > maxCents || [...students.values()].some((s) => s.totalCents > maxCents))
+      throw new Error("结算金额超出存储上限");
+    return (
+      await tx.settlement.createMany({
+        data: [
+          { period, party: "platform", orderCount: orders.length, totalCents: platform },
+          ...[...students].map(([userId, summary]) => ({
+            period,
+            party: "student" as const,
+            userId,
+            ...summary,
+          })),
+        ],
+      })
+    ).count;
   });
 }

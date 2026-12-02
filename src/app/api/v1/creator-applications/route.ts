@@ -49,9 +49,12 @@ export async function POST(req: Request) {
       bio: `姓名：${d.name}；学校：${d.school}`,
       tags: [],
     });
-    if (result.error === "rate") return jsonResponse(fail("提交过于频繁", ApiErrorCode.RATE_LIMITED), 429);
-    if (result.error === "closed") return jsonResponse(fail("招募不存在、已关闭或已招满", ApiErrorCode.BAD_REQUEST), 400);
-    if (result.error === "identity") return jsonResponse(fail("请先完成实名认证", ApiErrorCode.FORBIDDEN), 403);
+    if (result.error === "rate")
+      return jsonResponse(fail("提交过于频繁", ApiErrorCode.RATE_LIMITED), 429);
+    if (result.error === "closed")
+      return jsonResponse(fail("招募不存在、已关闭或已招满", ApiErrorCode.BAD_REQUEST), 400);
+    if (result.error === "identity")
+      return jsonResponse(fail("请先完成实名认证", ApiErrorCode.FORBIDDEN), 403);
     return jsonResponse(ok({ id: result.row.id }, "已提交，待审核"));
   } catch {
     return jsonResponse(fail("提交服务暂不可用，请稍后重试", ApiErrorCode.INTERNAL), 500);

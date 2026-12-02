@@ -8,6 +8,7 @@
 绿幕判定：G>90 且 G-R>45 且 G-B>25（六张实测背景绿均满足，人物服饰均不满足）。
 白描边：mask 外扩 10px；边缘 1px 内缩去绿边 + 轻微羽化。
 """
+
 import glob
 import os
 import sys
@@ -37,7 +38,9 @@ def process(slug: str) -> str:
     m = m.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))
     person = np.asarray(m) > 127
     # 内缩 1px 去绿边
-    m = Image.fromarray((person * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))
+    m = Image.fromarray((person * 255).astype(np.uint8)).filter(
+        ImageFilter.MinFilter(3)
+    )
     core = np.asarray(m) > 127
     # 白描边：外扩
     outline = Image.fromarray((core * 255).astype(np.uint8)).filter(
@@ -96,11 +99,13 @@ def process(slug: str) -> str:
     st = st.resize((round(st.width * st_h / st.height), st_h), Image.LANCZOS)
     prev.paste(st, (1200 - 40 - st.width, 20), st)
     prev.save(f"/tmp/sticker-preview-{slug}.png")
-    print(f"{slug}: raw {im.size} -> sticker {out.size} {os.path.getsize(dest)//1024}KB")
+    print(
+        f"{slug}: raw {im.size} -> sticker {out.size} {os.path.getsize(dest) // 1024}KB"
+    )
     return dest
 
 
 if __name__ == "__main__":
     os.makedirs(OUT_DIR, exist_ok=True)
-    for slug in (sys.argv[1:] or SLUGS):
+    for slug in sys.argv[1:] or SLUGS:
         process(slug)

@@ -14,7 +14,9 @@ describe("Task 5 homepage", () => {
   });
   test("home sections take fixed counts 4/3/3", async () => {
     const db = {
-      announcement: { findMany: async () => Array.from({ length: 4 }, (_, i) => ({ id: `a${i}` })) },
+      announcement: {
+        findMany: async () => Array.from({ length: 4 }, (_, i) => ({ id: `a${i}` })),
+      },
       category: { findMany: async () => Array.from({ length: 8 }, (_, i) => ({ id: `g${i}` })) },
       influencer: {
         findMany: async () => Array.from({ length: 6 }, (_, i) => ({ id: `f${i}`, name: `F${i}` })),
@@ -70,9 +72,17 @@ describe("Task 5 homepage", () => {
       job: { findMany: async () => [] },
       recruit: { findMany: async () => [] },
     };
-    const s = await getHomeSections(db as never, async () => notes.slice(0, 5).map((n, i) => ({ ...n, rank: i + 1, score: n.likes + n.comments })));
+    const s = await getHomeSections(db as never, async () =>
+      notes.slice(0, 5).map((n, i) => ({ ...n, rank: i + 1, score: n.likes + n.comments })),
+    );
     expect(s.hotNotes).toHaveLength(5);
-    expect((s.hotNotes as { id: string; rank: number; score: number }[]).map((n) => n.id)).toEqual(["n0", "n1", "n2", "n3", "n4"]);
+    expect((s.hotNotes as { id: string; rank: number; score: number }[]).map((n) => n.id)).toEqual([
+      "n0",
+      "n1",
+      "n2",
+      "n3",
+      "n4",
+    ]);
     expect((s.hotNotes as { rank: number }[]).map((n) => n.rank)).toEqual([1, 2, 3, 4, 5]);
     expect((s.hotNotes as { score: number }[])[0].score).toBe(110);
   });

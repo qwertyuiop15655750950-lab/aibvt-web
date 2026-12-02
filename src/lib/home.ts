@@ -27,7 +27,17 @@ export async function getHomeSections(db: HomeDb, getHotNotes?: () => Promise<un
     "丸纸",
     "语菲初彩美甲：佳佳老师",
   ];
-  const [allAnnouncements, categories, influencers, jobs, recruits, hotNotes, influencerTotal, influencerByPlatform, carouselSlides] = await Promise.all([
+  const [
+    allAnnouncements,
+    categories,
+    influencers,
+    jobs,
+    recruits,
+    hotNotes,
+    influencerTotal,
+    influencerByPlatform,
+    carouselSlides,
+  ] = await Promise.all([
     // 公告只查一次（已发布、置顶优先），再在内存按分类拆：全部取前 4、新闻/政策各取前 3，
     // 与原三条查询语义等价（公告为编辑部量级，全量拉取可控）——2026-11-17 审查建议合并。
     db.announcement.findMany({
@@ -40,12 +50,20 @@ export async function getHomeSections(db: HomeDb, getHotNotes?: () => Promise<un
       orderBy: { sort: "asc" },
       include: { _count: { select: { courses: { where: { status: "published" } } } } },
     }),
-    db.influencer.findMany({ where: { ...publicInfluencerWhere, name: { in: FEATURED_INFLUENCER_NAMES } } }).then((rows) => {
-      const order = new Map(FEATURED_INFLUENCER_NAMES.map((n, i) => [n, i]));
-      return (rows as { name: string }[]).sort((a, b) => (order.get(a.name) ?? 99) - (order.get(b.name) ?? 99));
-    }),
+    db.influencer
+      .findMany({ where: { ...publicInfluencerWhere, name: { in: FEATURED_INFLUENCER_NAMES } } })
+      .then((rows) => {
+        const order = new Map(FEATURED_INFLUENCER_NAMES.map((n, i) => [n, i]));
+        return (rows as { name: string }[]).sort(
+          (a, b) => (order.get(a.name) ?? 99) - (order.get(b.name) ?? 99),
+        );
+      }),
     db.job.findMany({ where: { status: "published" }, orderBy: { createdAt: "desc" }, take: 6 }),
-    db.recruit.findMany({ where: { status: { in: ["open", "closing_soon"] } }, orderBy: { eventAt: "asc" }, take: 6 }),
+    db.recruit.findMany({
+      where: { status: { in: ["open", "closing_soon"] } },
+      orderBy: { eventAt: "asc" },
+      take: 6,
+    }),
     getHotNotes ? getHotNotes() : Promise.resolve([]),
     db.influencer.count({ where: publicInfluencerWhere }),
     db.influencer.groupBy({ by: ["platform"], where: publicInfluencerWhere, _count: true }),

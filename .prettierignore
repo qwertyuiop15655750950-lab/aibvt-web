@@ -1,0 +1,7 @@
+node_modules/
+.next/
+package-lock.json
+prisma/migrations/
+# Legacy style checks compare literal CSS, including whitespace.
+src/app/globals.css
+src/app/admin/stitch-tokens.css

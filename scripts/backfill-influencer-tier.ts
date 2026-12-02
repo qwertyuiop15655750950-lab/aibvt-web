@@ -25,7 +25,9 @@ async function main() {
     });
     updated++;
   }
-  console.log(`达人分级回填完成：扫描 ${rows.length}，更新 ${updated}，跳过（无粉丝数字）${skipped}`);
+  console.log(
+    `达人分级回填完成：扫描 ${rows.length}，更新 ${updated}，跳过（无粉丝数字）${skipped}`,
+  );
 }
 
 main()

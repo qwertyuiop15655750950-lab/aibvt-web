@@ -44,7 +44,11 @@ export function validateTransition(current: string, next: string): boolean {
 }
 
 // 按类型校验发布/下架目标态。target 为 "publish" | "archive"，返回目标 status 值。
-export function validateTransitionFor(type: PublishableType, current: string, target: "publish" | "archive"): string {
+export function validateTransitionFor(
+  type: PublishableType,
+  current: string,
+  target: "publish" | "archive",
+): string {
   if (type === "recruit") {
     if (target === "publish") {
       if (!["open", "closing_soon", "full"].includes(current)) {
@@ -63,7 +67,9 @@ export function validateTransitionFor(type: PublishableType, current: string, ta
 }
 
 interface ModelLike {
-  findUnique?: (args: { where: { id: string } }) => Promise<{ id: string; status: string; isSample?: boolean } | null>;
+  findUnique?: (args: {
+    where: { id: string };
+  }) => Promise<{ id: string; status: string; isSample?: boolean } | null>;
   update?: (args: { where: { id: string }; data: Record<string, unknown> }) => Promise<unknown>;
 }
 
@@ -79,25 +85,40 @@ interface MinimalDb {
   };
 }
 
-export async function publishContent(db: MinimalDb, type: PublishableType, id: string, actorId: string) {
+export async function publishContent(
+  db: MinimalDb,
+  type: PublishableType,
+  id: string,
+  actorId: string,
+) {
   const model = db[MODEL_KEY[type]];
   const row = await model?.findUnique?.({ where: { id } });
   if (!row) throw new Error("内容不存在");
-  if (row.isSample) throw new Error("示例条目不可直接发布：须由正式内容替换流程去掉示例标记后才能发布");
+  if (row.isSample)
+    throw new Error("示例条目不可直接发布：须由正式内容替换流程去掉示例标记后才能发布");
   const nextStatus = validateTransitionFor(type, row.status, "publish");
   const data: Record<string, unknown> = { status: nextStatus };
   if (HAS_PUBLISHED_AT[type]) data.publishedAt = new Date();
   const updated = await model?.update?.({ where: { id }, data });
-  await db.auditLog.create({ data: { userId: actorId, action: `${type}.publish`, targetType: type, targetId: id } });
+  await db.auditLog.create({
+    data: { userId: actorId, action: `${type}.publish`, targetType: type, targetId: id },
+  });
   return updated as { status: string };
 }
 
-export async function archiveContent(db: MinimalDb, type: PublishableType, id: string, actorId: string) {
+export async function archiveContent(
+  db: MinimalDb,
+  type: PublishableType,
+  id: string,
+  actorId: string,
+) {
   const model = db[MODEL_KEY[type]];
   const row = await model?.findUnique?.({ where: { id } });
   if (!row) throw new Error("内容不存在");
   const nextStatus = validateTransitionFor(type, row.status, "archive");
   const updated = await model?.update?.({ where: { id }, data: { status: nextStatus } });
-  await db.auditLog.create({ data: { userId: actorId, action: `${type}.archive`, targetType: type, targetId: id } });
+  await db.auditLog.create({
+    data: { userId: actorId, action: `${type}.archive`, targetType: type, targetId: id },
+  });
   return updated as { status: string };
 }

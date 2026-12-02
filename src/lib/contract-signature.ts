@@ -11,8 +11,13 @@ export const MAX_SIGNATURE_BASE64 = Math.ceil(MAX_PNG / 3) * 4;
 
 export async function signaturePng(base64: string) {
   const bytes = Buffer.from(base64, "base64");
-  if (bytes.length > MAX_PNG || bytes.toString("base64") !== base64 ||
-      !bytes.subarray(0, 8).equals(PNG) || !bytes.subarray(-12).equals(IEND)) return null;
+  if (
+    bytes.length > MAX_PNG ||
+    bytes.toString("base64") !== base64 ||
+    !bytes.subarray(0, 8).equals(PNG) ||
+    !bytes.subarray(-12).equals(IEND)
+  )
+    return null;
   try {
     const image = sharp(bytes, { failOn: "warning", limitInputPixels: 1_048_576 });
     const meta = await image.metadata();
@@ -33,7 +38,10 @@ export async function signaturePng(base64: string) {
 function signatureFile(url: string) {
   const filename = /^\/uploads\/contracts\/([a-f0-9-]{36}\.png)$/.exec(url)?.[1];
   if (!filename) return null;
-  return join(process.env.CONTRACT_UPLOAD_DIR || resolve("public", "uploads", "contracts"), filename);
+  return join(
+    process.env.CONTRACT_UPLOAD_DIR || resolve("public", "uploads", "contracts"),
+    filename,
+  );
 }
 
 export async function storeSignature(bytes: Buffer) {

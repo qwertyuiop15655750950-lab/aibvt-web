@@ -31,7 +31,15 @@ describe("手机导航：两行四列", () => {
   test("7 个导航标签统一 4 字", () => {
     const nav = read("src/components/site-nav.tsx");
     const labels = [...nav.matchAll(/label:\s*"([^"]+)"/g)].map((x) => x[1]);
-    expect(labels).toEqual(["书院首页", "公告中心", "培训课程", "爆文笔记", "人气达人", "企业招聘", "达人招募"]);
+    expect(labels).toEqual([
+      "书院首页",
+      "公告中心",
+      "培训课程",
+      "爆文笔记",
+      "人气达人",
+      "企业招聘",
+      "达人招募",
+    ]);
     for (const l of labels) expect([...l].length).toBe(4);
   });
   test("手机端 nav.main 是 grid 四列（4+3 两行），不再单行 flex 溢出", () => {
@@ -112,7 +120,9 @@ describe("顶栏 LOGO + 第一校长（2026-11-17 用户定）", () => {
     expect(nav).toContain("第一校长");
     expect(nav).not.toContain("红薯商书院");
     expect(nav).not.toContain("site-name");
-    expect(css).toMatch(/\.brand \.brand-text\{font-size:20px;font-weight:700;letter-spacing:\.5px;white-space:nowrap;\}/);
+    expect(css).toMatch(
+      /\.brand \.brand-text\{font-size:20px;font-weight:700;letter-spacing:\.5px;white-space:nowrap;\}/,
+    );
     const mobile = css.slice(css.indexOf("@media (max-width:760px)"));
     expect(mobile).toMatch(/\.brand \.brand-text\{font-size:17px;\}/);
   });

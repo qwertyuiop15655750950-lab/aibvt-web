@@ -22,7 +22,8 @@ function isProduction(): boolean {
 function resolveKey(envKey?: string | null): Buffer {
   const raw = envKey ?? process.env.ID_CARD_ENCRYPTION_KEY ?? "";
   if (!raw) {
-    if (isProduction()) throw new Error("ID_CARD_ENCRYPTION_KEY 未配置：生产环境禁止使用开发降级密钥加密身份证");
+    if (isProduction())
+      throw new Error("ID_CARD_ENCRYPTION_KEY 未配置：生产环境禁止使用开发降级密钥加密身份证");
     return createHash("sha256").update(DEV_FALLBACK_KEY).digest();
   }
   if (/^[0-9a-fA-F]{64}$/.test(raw)) return Buffer.from(raw, "hex");
@@ -55,7 +56,8 @@ export function decryptIdCard(token: string, key?: string): string {
 export function hashIdCard(plain: string, salt?: string): string {
   const s = salt ?? process.env.ID_CARD_HASH_SALT ?? "";
   if (!s) {
-    if (isProduction()) throw new Error("ID_CARD_HASH_SALT 未配置：生产环境禁止使用开发降级盐做实名去重哈希");
+    if (isProduction())
+      throw new Error("ID_CARD_HASH_SALT 未配置：生产环境禁止使用开发降级盐做实名去重哈希");
     return createHash("sha256").update(`${DEV_FALLBACK_SALT}:${plain}`).digest("hex");
   }
   return createHash("sha256").update(`${s}:${plain}`).digest("hex");
@@ -65,7 +67,9 @@ export function hashIdCard(plain: string, salt?: string): string {
 export function maskIdCard(plain: string): string {
   const s = plain.trim();
   if (s.length <= 8) {
-    return s.length <= 2 ? "*".repeat(s.length) : `${s[0]}${"*".repeat(s.length - 2)}${s[s.length - 1]}`;
+    return s.length <= 2
+      ? "*".repeat(s.length)
+      : `${s[0]}${"*".repeat(s.length - 2)}${s[s.length - 1]}`;
   }
   return `${s.slice(0, 4)}${"*".repeat(s.length - 8)}${s.slice(-4)}`;
 }
@@ -84,7 +88,6 @@ export function revealIdCardNo(stored: string): string {
     return stored;
   }
 }
-
 
 // 展示口径：只允许标准掩码，无法识别的旧值不回显。
 export function maskStoredIdCard(stored: string): string {

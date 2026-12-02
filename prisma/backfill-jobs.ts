@@ -4,13 +4,52 @@ import { PrismaClient } from "@prisma/client";
 
 const db = new PrismaClient();
 
-const DATA: Record<string, { location: string; jobType: string; experience: string; hourlyPay: number; monthlyPay: number }> = {
-  课程助教岗: { location: "江苏 · 无锡", jobType: "兼职", experience: "经验不限", hourlyPay: 30, monthlyPay: 2600 },
-  直播运营岗: { location: "江苏 · 无锡", jobType: "兼职", experience: "有经验优先", hourlyPay: 35, monthlyPay: 3000 },
-  活动执行岗: { location: "江苏 · 无锡", jobType: "兼职", experience: "经验不限", hourlyPay: 28, monthlyPay: 2400 },
-  短视频剪辑岗: { location: "江苏 · 无锡", jobType: "兼职", experience: "有经验优先", hourlyPay: 32, monthlyPay: 2800 },
-  校园大使岗: { location: "江苏 · 无锡", jobType: "兼职", experience: "经验不限", hourlyPay: 25, monthlyPay: 2000 },
-  内容运营岗: { location: "江苏 · 无锡", jobType: "实习", experience: "经验不限", hourlyPay: 30, monthlyPay: 2600 },
+const DATA: Record<
+  string,
+  { location: string; jobType: string; experience: string; hourlyPay: number; monthlyPay: number }
+> = {
+  课程助教岗: {
+    location: "江苏 · 无锡",
+    jobType: "兼职",
+    experience: "经验不限",
+    hourlyPay: 30,
+    monthlyPay: 2600,
+  },
+  直播运营岗: {
+    location: "江苏 · 无锡",
+    jobType: "兼职",
+    experience: "有经验优先",
+    hourlyPay: 35,
+    monthlyPay: 3000,
+  },
+  活动执行岗: {
+    location: "江苏 · 无锡",
+    jobType: "兼职",
+    experience: "经验不限",
+    hourlyPay: 28,
+    monthlyPay: 2400,
+  },
+  短视频剪辑岗: {
+    location: "江苏 · 无锡",
+    jobType: "兼职",
+    experience: "有经验优先",
+    hourlyPay: 32,
+    monthlyPay: 2800,
+  },
+  校园大使岗: {
+    location: "江苏 · 无锡",
+    jobType: "兼职",
+    experience: "经验不限",
+    hourlyPay: 25,
+    monthlyPay: 2000,
+  },
+  内容运营岗: {
+    location: "江苏 · 无锡",
+    jobType: "实习",
+    experience: "经验不限",
+    hourlyPay: 30,
+    monthlyPay: 2600,
+  },
 };
 
 async function main() {

@@ -6,20 +6,26 @@ import { exchangeLoginCode, exchangePhoneCode, getWechatAccessToken } from "../s
 const TAG = `wx-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
 const jsonResponse = (body: unknown) =>
-  new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+  new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { "Content-Type": "application/json" },
+  });
 
 describe("微信服务端调用层（mock fetcher）", () => {
   const prevAppid = process.env.WECHAT_APPID;
   const prevSecret = process.env.WECHAT_SECRET;
   afterAll(() => {
-    if (prevAppid === undefined) delete process.env.WECHAT_APPID; else process.env.WECHAT_APPID = prevAppid;
-    if (prevSecret === undefined) delete process.env.WECHAT_SECRET; else process.env.WECHAT_SECRET = prevSecret;
+    if (prevAppid === undefined) delete process.env.WECHAT_APPID;
+    else process.env.WECHAT_APPID = prevAppid;
+    if (prevSecret === undefined) delete process.env.WECHAT_SECRET;
+    else process.env.WECHAT_SECRET = prevSecret;
   });
 
   test("exchangeLoginCode 换取 openid/unionid", async () => {
     process.env.WECHAT_APPID = "appid";
     process.env.WECHAT_SECRET = "secret";
-    const fetcher = async (url: string) => jsonResponse({ openid: "open_1", unionid: "union_1", session_key: "sk" });
+    const fetcher = async (url: string) =>
+      jsonResponse({ openid: "open_1", unionid: "union_1", session_key: "sk" });
     const s = await exchangeLoginCode("code", fetcher);
     expect(s.openid).toBe("open_1");
     expect(s.unionid).toBe("union_1");
@@ -65,8 +71,14 @@ describe.skipIf(process.env.AIBVT_DATABASE_TESTS !== "1")("mergeWechatAccount �
   });
 
   test("按 phone 绑定 openid 到已有账号", async () => {
-    const existing = await db.user.create({ data: { phone: phone1, nickname: "已有", role: "member" } });
-    const merged = await mergeWechatAccount({ openid: "open_a", unionid: "union_a", phone: phone1 });
+    const existing = await db.user.create({
+      data: { phone: phone1, nickname: "已有", role: "member" },
+    });
+    const merged = await mergeWechatAccount({
+      openid: "open_a",
+      unionid: "union_a",
+      phone: phone1,
+    });
     expect(merged.id).toBe(existing.id);
     expect(merged.wechatOpenId).toBe("open_a");
     expect(merged.wechatUnionId).toBe("union_a");
@@ -80,6 +92,8 @@ describe.skipIf(process.env.AIBVT_DATABASE_TESTS !== "1")("mergeWechatAccount �
   });
 
   test("openid 已绑其他手机号 → 冲突报错", async () => {
-    await expect(mergeWechatAccount({ openid: "open_new", unionid: null, phone: phone1 })).rejects.toThrow("已绑定其他微信账号");
+    await expect(
+      mergeWechatAccount({ openid: "open_new", unionid: null, phone: phone1 }),
+    ).rejects.toThrow("已绑定其他微信账号");
   });
 });
