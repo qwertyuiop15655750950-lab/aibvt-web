@@ -22,3 +22,5 @@ public/carousel/
 
 .env.*
 !.env.example
+
+.tmp/api-connectivity-results.json

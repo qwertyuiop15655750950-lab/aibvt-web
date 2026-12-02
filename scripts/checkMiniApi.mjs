@@ -1,8 +1,6 @@
-import { createRequire } from "node:module";
+import { apiOrigin } from "./api-check-config.mjs";
 
-const require = createRequire(import.meta.url);
-const configured = require("../miniprogram/utils/config.js").baseURL;
-const base = (process.env.AIBVT_MINI_API_BASE || configured).replace(/\/$/, "") + "/api/v1";
+const base = apiOrigin + "/api/v1";
 
 const checks = [
   ...["home", "announcements", "courses", "hot-notes", "influencers", "recruits", "jobs"].map(

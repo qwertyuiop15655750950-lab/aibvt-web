@@ -1,5 +1,5 @@
-import { writeFileSync } from "node:fs";
-const base = "https://xhskol.com";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { apiOrigin as base } from "./api-check-config.mjs";
 const checks = [
   ["GET", "/api/health", 200],
   ["GET", "/api/me/merchant-nav", 200],
@@ -20,12 +20,12 @@ const checks = [
   ...[
     "applications",
     "merchant/recruits",
-    "uploads",
     "user/avatar",
     "verification",
     "verification/files",
     "admin/videos",
   ].map((p) => ["POST", "/api/v1/" + p, 401]),
+  ["POST", "/api/v1/teacher/videos", 403],
   ["PATCH", "/api/v1/user/profile", 401],
   ["PATCH", "/api/v1/agent/verifications", 403],
   ["GET", "/api/v1/agent/verifications", 403],
@@ -77,6 +77,7 @@ for (const [method, path, expected, extraHeaders] of checks) {
   }
   console.log(JSON.stringify(results.at(-1)));
 }
+mkdirSync(".tmp", { recursive: true });
 writeFileSync(
   ".tmp/api-connectivity-results.json",
   JSON.stringify({ base, time: new Date().toISOString(), results }, null, 2),
